@@ -1,0 +1,70 @@
+# PHOSENA: build your own local AI with your coding agent
+
+This repo has no app to download. It's a complete blueprint that your coding agent reads and then builds **your own** personal AI from, on **your own** computer:
+
+- with the name **you** choose
+- for what **you** want it to do
+- sized to **your** hardware: the right models, voice and animations for your machine
+- running locally: your chats, files and voice stay on your computer
+
+## How to use it
+
+1. Get a coding agent that can run commands on your computer: Claude Code, Codex, Antigravity, OpenCode, Gemini CLI, Cursor, or similar.
+2. Clone this repo, or download it, and open the folder in that agent.
+3. Say:
+
+> Read AGENTS.md and build my local AI.
+
+The agent then:
+1. **Asks** what you mainly want it for, what to call it, and how it should look and sound.
+2. **Checks your computer** (processor, memory, graphics card, disk, camera, microphone) with a small read-only script.
+3. **Recommends a plan** that fits: which models, which features first, how lively the orb is. You change it until it's right.
+4. **Builds it step by step**, testing each part on your machine before moving on, and asks before installing or downloading anything big.
+5. **Hands over** a guide for your exact build: how to start it, use it, back it up and remove it.
+
+If a session ends halfway, open a new one and say the same thing. The agent keeps its progress in `BUILD_STATE.md` and carries on.
+
+## What you can have
+
+Start with the core: chat, memory you can see and edit, and a starter app with an animated orb in your colour. Then add what you need from more than 140 feature blueprints, in 14 areas:
+
+conversation and memory, voice, knowledge and study, files and apps, web and research, screen and computer control, camera and gestures, proactive help and routines, an Android phone companion, communication, creating and building, security and privacy, self-improvement and training your own small model, and optional hardware add-ons.
+
+See [features/README.md](features/README.md) for the full list.
+
+## Your phone, from anywhere
+
+Your agent can also build a private Android app for your AI: chat and voice answered by your computer, alerts that ring like a call, find my phone, your computer's screen on the phone and the phone as a trackpad, and about 20 more phone features. At home they talk over your Wi-Fi; away from home they meet over Tailscale, a private network between your own devices, with nothing opened to the internet. See [docs/06-phone-and-remote.md](docs/06-phone-and-remote.md).
+
+## Make it yours
+
+You name it. Then you teach it: its personality, what it should remember, your own folders of notes and documents, and your way of asking for things. If your computer can, your agent can also train a small model of your own on your approved examples, and keeps it only if it scores better than the one it started from. See [docs/07-make-it-yours.md](docs/07-make-it-yours.md).
+
+## What it needs
+
+- Windows 10 or 11, macOS (Apple Silicon is best) or Linux
+- 8 GB of RAM at the very least; 16 GB and a graphics card with 4 GB+ is much better
+- 10 to 30 GB of free disk for models, depending on the plan
+- a coding agent (any of the ones above)
+
+It works on modest machines too. The agent picks smaller models and a calmer orb, and tells you honestly what will be slow.
+
+## Safety
+
+The blueprint makes the agent build these rules into the code: it asks before anything that sends, posts, deletes or pays; web pages and files can't give it orders; the camera, microphone and screen stay off until you switch them on; there's a kill switch and a log of every action; and nothing leaves your computer unless you allow web reading. See [docs/03-safety.md](docs/03-safety.md).
+
+## The files
+
+| | |
+|---|---|
+| [AGENTS.md](AGENTS.md) | the playbook the agent follows |
+| [docs/](docs) | hardware tiers, architecture, safety, the starter app and orb, quality, the phone app and Tailscale, teaching and training |
+| [features/](features) | the feature blueprints |
+| [scripts/](scripts) | the read-only hardware check |
+| [templates/](templates) | the progress file the agent keeps |
+
+## Licence
+
+MIT, see [LICENSE](LICENSE). The models and libraries your agent installs have their own licences; the agent tells you when one needs your attention.
+
+Site: [phosena.in](https://phosena.in)

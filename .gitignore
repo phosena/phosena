@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+*.key
+*_key.h
+secrets/
+data/
+*.db
+*.db-*
+node_modules/
+*.gguf
+*.safetensors
+.pytest_cache/
+.pytest-tmp/
+.pip-cache/
