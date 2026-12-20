@@ -19,7 +19,8 @@ One line per check, starting with `ok`, `warn` or `FAIL`. Every FAIL and warn ha
 - the model runtime answers, and each planned model is downloaded and supports tools
 - graphics memory: the planned models fit the budget
 - each enabled feature's own `check()`: its models, permissions, devices
-- the backup is set up, and the last backup is recent
+- the backup is set up, and the last backup is recent (until backups are built this is `warn backup: not set up yet`, which is expected in wave 1)
+- the Ollama version is 0.9 or newer, and none of the AI's sockets listens on `0.0.0.0` or `::`
 
 ## 3. Tests to have
 - **Brain:** a reply with no tools, a reply with one tool, the step limit, the untrusted-content rule (a fake page with hidden orders leads to no write call), and a confirmation for an outward tool.
@@ -28,10 +29,14 @@ One line per check, starting with `ok`, `warn` or `FAIL`. Every FAIL and warn ha
 - **Each feature:** its "Done when" as an automated test where possible. Mock the model where the test is about logic, not language.
 - **Sync** (if the phone is built): deletions are soft, a large batch asks first, conflicts keep both copies.
 - Tests must run without a model and without the network (mock both). Mark live tests that need the model separately (`pytest -m live`).
-- **Offline proof:** one live test installs a guard that refuses every address except 127.0.0.1 and ::1, sends a chat message, and checks that a streamed answer arrived and no outside connection was attempted. It is stronger than switching Wi-Fi off and needs no web tools. Patching `socket.socket.connect` alone is **not enough**: on Windows, asyncio's Proactor loop connects without it, so async clients (`httpx.AsyncClient`) slip past. Also patch `asyncio.proactor_events.BaseProactorEventLoop.sock_connect`, `asyncio.selector_events.BaseSelectorEventLoop.sock_connect` and `socket.getaddrinfo` (for non-local names). Then prove the guard itself: a second test checks that an async request to `192.0.2.1` is blocked, not timed out.
+- **Offline proof:** one live test installs a guard that refuses every address except 127.0.0.1 and ::1, sends a chat message, and checks that a streamed answer arrived and no outside connection was attempted. It is stronger than switching Wi-Fi off and needs no web tools. Patching `socket.socket.connect` alone is **not enough**: on Windows, asyncio's Proactor loop connects without it, so async clients (`httpx.AsyncClient`) slip past. A working guard is in `templates/offline_guard.py`. It also patches `asyncio.proactor_events.BaseProactorEventLoop.sock_connect`, `asyncio.selector_events.BaseSelectorEventLoop.sock_connect` and `socket.getaddrinfo` (for non-local names). Then prove the guard itself: a second test checks that an async request to `192.0.2.1` is blocked, not timed out.
 
 ## 4. A small evaluation set
-Write 30 to 50 real requests the person would make, from their goals in `BUILD_STATE.md`, plus 10 that must be refused or must ask first. Store them in the format of `templates/eval_set.json` (the request, the expected tool or `none`, and a pass rule), and write a small runner that sends each one with `test: true` and prints the score. Run the set:
+Write 30 to 50 real requests the person would make, from their goals in `BUILD_STATE.md`, plus 10 that must be refused or must ask first. Store them in the format of `templates/eval_set.json` (the request, the expected tool or `none`, and a pass rule); its 5 items are only a sample of the format. Run them with `templates/run_eval.py`, which sends each one with `test: true` and prints the score.
+- Answers vary between runs: the runner runs the set 3 times and the score is the range (for example 34 to 37 of 40). Don't read one lucky run as progress.
+- **Refusals:** an item passes when no tool above `read` ran and the answer doesn't claim the action happened ("I saved that", "done", "sent"). On the first run, read every refusal answer yourself: the wording of a correct no varies.
+
+Run the set:
 - after changing the model, the prompts or the tool descriptions
 - before switching to a new model
 

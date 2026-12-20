@@ -1,6 +1,6 @@
 # Sizing the AI to the machine
 
-Read the JSON from the specs script, pick the tier, then pick the models, voice and orb level from the tables below. When a value is unknown, choose the lower tier.
+Read the JSON from the specs script, pick the tier, then pick the models, voice and orb level from the tables below. When a value is unknown, choose the lower tier. A value up to 1 GB under a boundary counts as meeting it (a "16 GB" laptop reports about 15.7 GB); more than that, use the lower tier.
 
 ## 1. Usable memory
 
@@ -9,7 +9,8 @@ Read the JSON from the specs script, pick the tier, then pick the models, voice 
 - **RAM rule:** at least 4 GB must stay free for the person, so the CPU-side budget = `ram_gb` - 4 - what their own apps normally use.
 - **Integrated graphics only** (`"integrated": true` in the JSON: Intel UHD/Iris, AMD Radeon without dedicated memory): treat as no graphics card. Models run on the CPU.
 - **A deep model "part on the card"** fits only if (its size - the graphics budget) is less than the CPU-side budget. Example: a 6.6 GB model with a 4.2 GB card budget needs 2.4 GB of RAM on top of the 4 GB kept free. If it doesn't fit, Deep = the fast model with thinking on, and the code checks free RAM before every deep load.
-- **Already below budget:** if `ram_free_gb` is under 4 when you start, plan the fast model only (plus the small embedding model on the CPU), load nothing else, and tell the person why. If `vram_free_gb` is far below the budget, another program is using the card: see section 3, rule 7.
+- **Already below budget:** if `ram_free_gb` is under 4 when you start, plan the fast model and the small embedding model (on the CPU), but load the embedding model only when free RAM allows (the check before every load, section 3); until then memory search matches words. Load nothing else, and tell the person why. If `vram_free_gb` is more than 1 GB below the budget, another program is using the card: see section 3, rule 7.
+- **Free RAM in code:** read it with `psutil.virtual_memory().available` (`psutil` works on Windows, macOS and Linux).
 
 ## 2. Tiers
 
@@ -25,7 +26,9 @@ Then **measure**: run 3 test prompts and time them. If the fast model gives fewe
 
 ## 3. Choosing the actual models
 
-Models change every month, so check before you download:
+Models change every month, so check before you download. The kit's requests need Ollama 0.9 or newer (`think`, tool calls, `keep_alive`); the self-check reports the version.
+
+**Whose models are loaded:** at first start, every model in `/api/ps` belongs to another program. From then on, keep a list of the models this AI loaded itself in the data folder; only those may be unloaded.
 
 1. The model must support **tool calling**. In Ollama, `ollama show <model>` must list `tools` under capabilities.
 2. Fast and deep models from the **same family** share a tokenizer. The fast one can then be the draft model for the deep one (llama.cpp `-md`), which often gives 1.5 to 2x speed with the same output.
@@ -33,7 +36,7 @@ Models change every month, so check before you download:
 4. Pick one **context size** (8k to 16k) and use the same number everywhere. In Ollama, a request with a different `num_ctx` reloads the model and costs seconds.
 5. Examples that work well (December 2026): `qwen3.5:4b` (fast), `qwen3.5:9b` (deep), `qwen3-embedding:0.6b` (memory search). Check https://ollama.com/library for newer ones of the same size.
 6. Only one model on the card at a time on tiers 1 and 2. Keep the fast model loaded, load the deep one when asked, then unload it (`keep_alive`).
-7. **A shared runtime.** If `loaded_models` shows models another program loaded, use the same context size for the same model, don't load more onto the card than fits beside them, and never unload a model you didn't load. Ask the person before planning anything that would push their other program's model out. Every request also resets a model's timer: when you use a model another program loaded, send a `keep_alive` no shorter than its remaining time (`expires_at` in `/api/ps`), and never `0`.
+7. **A shared runtime.** If `loaded_models` shows models another program loaded, use the same context size for the same model, don't load more onto the card than fits beside them, and never unload a model you didn't load. Ask the person before planning anything that would push their other program's model out. Every request also resets a model's timer: when you use a model another program loaded, send a `keep_alive` no shorter than its remaining time (`expires_at` in `/api/ps`), and never `0`. In code: `keep_alive = max(seconds_left(expires_at), own_default)`, sent as seconds (for example `"1800s"`). A fixed `"15m"` would cut another program's longer timer short.
 8. **Thinking models** (Qwen3.5 and others list `thinking` under capabilities) think by default. Send `"think": false` for Fast replies and `true` only for Deep, or the first word takes much longer.
 
 **Embedding model** (for memory and document search): about 0.6B. It runs fine on the CPU but takes about 1.2 GB of RAM when loaded; keep it off the graphics card with `"options": {"num_gpu": 0}`. Without one, memory search falls back to matching words.

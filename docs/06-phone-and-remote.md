@@ -34,7 +34,8 @@ The agent builds with Gradle (`./gradlew assembleDebug`, or `gradlew.bat` on Win
 4. Every request after that carries the device token. Requests without a valid one are refused and logged.
 
 - The computer uses a self-signed certificate made at first start and kept in the data folder. Pinning makes it safe: a stranger on the same Wi-Fi can't pretend to be the computer.
-- The server listens on the home network and Tailscale only for phone requests. The local app page stays on 127.0.0.1. Never open a port on the router.
+- The server listens on the home network and Tailscale only for phone requests: a second listener bound to the computer's exact home address and its Tailscale address (one socket each, rebound when the home address changes), never `0.0.0.0`, and it accepts only requests with a valid device token. The local app page stays on 127.0.0.1. Never open a port on the router.
+- The home and Tailscale addresses are the person's network details: keep them in the data folder, never in shared files, logs you post, screenshots or public material.
 - **Finding the computer at home:** a small UDP broadcast on the home network, or the saved home address. Home addresses change, so try discovery when the saved one fails.
 - **Firewall (Windows):** the phone can't connect until a rule allows the AI's port. Offer a rule for the Private profile only (and the Tailscale adapter), for example `New-NetFirewallRule -DisplayName "<Name>" -Direction Inbound -Protocol TCP -LocalPort <port> -Profile Private -Action Allow`. It needs administrator rights, so show it and let the person run or approve it. Check that the home Wi-Fi is set to Private, not Public.
 - **Done when:** the phone pairs by QR, reconnects after both restart, a phone with a revoked token is refused, and a fake server with another certificate is refused.
@@ -77,9 +78,9 @@ All of `docs/03-safety.md` applies, plus:
 
 ## 7. Build order
 
-Build in waves, testing each on the real phone (the emulator is fine for screens, but not for background behaviour):
+Build in steps A to E (the phone's own order, separate from the feature waves), testing each on the real phone (the emulator is fine for screens, but not for background behaviour):
 
-| Wave | Blueprints from `features/09-phone-companion.md` |
+| Step | Blueprints from `features/09-phone-companion.md` |
 |---|---|
 | A | Link and pairing, the phone uses the computer's brain (chat), Tailscale route |
 | B | Live alerts and calls, find my phone, shared chats |

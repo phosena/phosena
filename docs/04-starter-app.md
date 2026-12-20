@@ -5,6 +5,7 @@ A simple, clean starting point that belongs to the person: their AI's name, thei
 ## 1. What to build first
 
 A local web page served by the core at `http://127.0.0.1:<port>`, opened in an app-style window:
+- Open the window as its own process, separate from the server (lesson 5 in `docs/02-architecture.md`), so closing one never takes the other down.
 - Windows: `start "" msedge --app=http://127.0.0.1:<port>` (`start` finds Edge through App Paths; plain `msedge` is usually not on PATH). Fallbacks, in order: `%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe`, `%ProgramFiles%\Microsoft\Edge\Application\msedge.exe`, `%ProgramFiles%\Google\Chrome\Application\chrome.exe`, `%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe`, each with `--app=...`; last, the default browser.
 - Linux: `chromium --app=...` or `google-chrome --app=...`, else `xdg-open`.
 - macOS: the same with Chrome, or a plain browser tab.
@@ -22,11 +23,11 @@ Serve the app files with `Cache-Control: no-cache`, and reload settings when the
 | **Settings** | name, what it calls the person, personality, reply length, colour, light/dark, orb level, every feature switch, sensor switches, the budget (graphics memory and RAM), data folder, backup |
 | **Activity** | the audit log: every action, when, approved by whom |
 | **Confirmation card** | the pop-up for `outward` and `destructive` actions: what, to whom, the full content, Allow / Cancel |
-| **First run** | a welcome with their AI's name, the self-check's warn and FAIL lines in plain words (the ok lines behind "details"), and three example things to try that match their goals |
+| **First run** | a welcome with their AI's name, the self-check's warn and FAIL lines in plain words (the ok lines behind "details"), and three example things to try that match their goals (read from the settings file, where stage 4 wrote them) |
 
 ## 3. Look
 
-- **Their colour** is the one accent: the orb, the send button, focus rings, links. Everything else is neutral. Make light and dark themes from it; check contrast (text 4.5:1) by calculating it, not by eye. Many colours fail on white (deep orange `#E65100` is 3.8:1): keep their exact colour for the orb and large fills, and use a darker shade of the same hue (light theme) or a lighter one (dark theme) for text, links and button labels until it passes.
+- **Their colour** is the one accent: the orb, the send button, focus rings, links. Everything else is neutral. Make light and dark themes from it; check contrast (text 4.5:1) by calculating it, not by eye. Many colours fail on white (deep orange `#E65100` is 3.8:1 on white, though 5.1:1 on a dark background passes): keep their exact colour for the orb and large fills, and use a darker shade of the same hue (light theme) or a lighter one (dark theme) for text, links and button labels until it passes. In code: mix the colour toward black in steps of 5% (light theme) or toward white (dark theme) and stop at the first shade that reaches 4.5:1 against that theme's background.
 - **Type:** the system font stack (`system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`) unless they want something else. Ship any other font locally, with its licence.
 - **Layout:** one column that reads well at any width. Keyboard: Enter sends, Shift+Enter adds a line, Esc stops the reply (and speaking, if voice is on) or closes a card, Ctrl+Shift+K is the kill switch, a hotkey focuses the input.
 - **Accessibility:** visible focus, labels on every button, `prefers-reduced-motion` respected, text size follows the system, everything usable without a mouse.
@@ -34,7 +35,7 @@ Serve the app files with `Cache-Control: no-cache`, and reload settings when the
 
 ## 4. The orb
 
-The orb shows what the AI is doing. It has five states, driven by events from the core (`orb.state` on the `/events` stream):
+The orb shows what the AI is doing. It has five states, driven by events from the core: the brain loop publishes `orb.state` on the `/events` stream as it moves between them (voice adds `listening` and `speaking`):
 
 | State | When | What it does |
 |---|---|---|
@@ -68,6 +69,7 @@ Change between states with a 250 to 400 ms ease (never a hard jump), so it feels
 - **Budget:** the orb's **draw time** (measured with `performance.now()` around the draw call) may average at most about 4 ms, and the page must keep up with the screen's refresh rate (60 fps or more).
 - **Auto-downgrade:** if the average draw time stays above 20 ms for 3 seconds while the page is visible, drop one level and note it in settings. Use draw time, not the gap between frames: a hidden or throttled tab has long gaps and would downgrade for no reason. If on battery, drop one level (the core sends `power.battery` events, or use the Battery API where the browser has it).
 - **Pause** drawing when the window is hidden (`document.visibilitychange`) or minimised, and slow to 15 fps when idle for over a minute.
+- **Which level wins:** the Settings choice is the wanted level; reduce-motion, battery and the auto-downgrade can only lower it. Shown level = the lowest of them, unless the debug "ignore reduce-motion" switch is on.
 - `prefers-reduced-motion: reduce` means level 1 with no movement: only the brightness changes between states. Many people have this on without knowing (Windows "Animation effects" off), so add an "ignore reduce-motion" switch to the debug menu for measuring, and say in Settings why the orb is still.
 - With voice off there is no audio for `listening` and `speaking`; drive them from a test level in the debug menu.
 - Settings offers only the levels the machine's tier allows (no level 3 below tier 3).
