@@ -7,11 +7,13 @@
 
 ## One question, every source
 - **What:** one question searches memory, notes, knowledge folders, chats, meeting and lecture notes, and (if allowed) the web, and gives one answer with numbered sources.
+- **Needs:** the core and knowledge folders; the web part needs the internet (network, optional).
 - **Build:** run each search in parallel, merge the top results, let the deep model write the answer with citations, and show which sources had nothing.
 - **Done when:** a question whose answer is in a past chat and a document cites both.
 
 ## Video notes
 - **What:** "make notes from this video" for a lecture or tutorial link.
+- **Needs:** the internet to get the transcript or audio (network); speech to text if a video has no captions.
 - **Build:** get the transcript through the web reader (captions, or download the audio and transcribe); the deep model writes structured notes with timestamps.
 - **Done when:** a 20-minute video gives notes with section headings and clickable timestamps.
 
@@ -50,6 +52,7 @@
 
 ## Fact-check what's on screen
 - **What:** "is this true?" about the page or video being viewed.
+- **Needs:** the internet (network) and the web reader.
 - **Build:** read the page (or transcript), pull out the main claims, check each through the web reader against several sources, and give a verdict per claim with links.
 - **Done when:** a page with one wrong claim gets that claim marked, with sources.
 

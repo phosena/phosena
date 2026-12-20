@@ -2,6 +2,7 @@
 
 ## Social post helper
 - **What:** turns the person's work into ready-to-post drafts per platform, with a schedule they approve.
+- **Needs:** the internet to post (network); drafts work offline.
 - **Build:** drafts from a short brief (what was made, the main point, a link); per-platform length and hashtag rules; a queue with states (draft, approved, posted, held). Post through official APIs where they exist, or hand the draft and image to the person.
 - **Safety:** each post needs approval or a standing rule; a last rule check just before posting holds anything that breaks a rule (`docs/03-safety.md` section 7).
 - **Done when:** one brief gives drafts for three platforms; an approved one posts (or is handed over) at its time; a rule-breaking one is held.
@@ -46,6 +47,7 @@
 
 ## Opportunity finder
 - **What:** finds hackathons, competitions and gigs that match the person's skills, and drafts a pitch.
+- **Needs:** the internet (network) and the web reader.
 - **Build:** watched listing pages through the web reader; rank by match to a public skills card the person edits; a pitch draft per match.
 - **Done when:** a weekly list of ranked matches arrives with drafts.
 

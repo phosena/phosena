@@ -10,6 +10,7 @@ These protect the person and their own devices. Never turn any of them against s
 
 ## Scam check
 - **What:** paste or share a message, link or offer and get one clear verdict: SAFE, CAREFUL or SCAM, with the reasons.
+- **Needs:** the internet to expand and read links (network); the rules work offline.
 - **Build:** rules first (lookalike domains, urgency words, payment requests, short links); the link is expanded and read through the web reader (never opened in the person's browser); the fast model weighs it; show the reasons.
 - **Done when:** five known scam samples get SCAM and five normal messages get SAFE.
 

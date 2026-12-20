@@ -1,6 +1,6 @@
 # Feature blueprints
 
-Each file holds blueprints for one area. Every blueprint has the same parts: **What**, **Needs**, **Build**, **Safety**, **Done when**. Build the core and the starter app first (`AGENTS.md`, stages 4 and 5), then pick from here.
+Each file holds blueprints for one area. Every blueprint has **What**, **Build** and **Done when** (the test). **Needs** says what it needs beyond the core (no Needs line: only the core), and a blueprint that uses the internet says "(network)" there. **Safety** lines appear where there is a special risk. Build the core and the starter app first (`AGENTS.md`, stages 4 and 5), then pick from here.
 
 | File | Area |
 |---|---|
@@ -30,6 +30,6 @@ Each file holds blueprints for one area. Every blueprint has the same parts: **W
 | Run the computer hands-free | push to talk, wake word, open apps | talk mode, hand gestures, operator |
 | Home, family and safety | reminders, scam check, guard mode | silent SOS, home network check, phone companion |
 | Accessibility | push to talk, live conversation, ask about the screen | talk mode, sound alerts (phone), live subtitles |
-| A bit of everything | memory, push to talk, find files, research team (network) |
+| A bit of everything | memory, push to talk, find files | research team (network), routines, proactive alerts, phone companion |
 
-"(network)" needs an internet connection: leave it out for a fully offline build. routines, proactive alerts, phone companion |
+"(network)" needs an internet connection: leave it out for a fully offline build.

@@ -1,6 +1,6 @@
 # Conversation and memory
 
-Every blueprint uses the same shape: **What** it does for the person, **Needs** (tier, devices, permissions), **Build** (how), **Safety**, **Done when** (the test).
+Every blueprint has **What** it does for the person, **Build** (how) and **Done when** (the test), plus **Needs** (tier, devices, permissions, network) and **Safety** where they apply.
 
 ---
 
@@ -57,6 +57,7 @@ Every blueprint uses the same shape: **What** it does for the person, **Needs** 
 
 ## Daily brief and spoken morning show
 - **What:** on request or at a set time: weather, today's reminders and plans, anything that happened overnight; optionally as a spoken 60-second show.
+- **Needs:** the core; the weather part needs the internet (network, optional).
 - **Build:** gather from the scheduler, reminders, watches and (if allowed) weather through the web reader; the deep model writes a short script; text to speech plays it.
 - **Done when:** "brief me" gives today's items in under 10 s; the spoken version stays under 75 s.
 

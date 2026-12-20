@@ -10,6 +10,7 @@ All of these go through the sandboxed web reader (`docs/02-architecture.md` sect
 
 ## News on a topic
 - **What:** "what's new in AI today" gives the latest and most talked-about stories, short.
+- **Needs:** the internet (network) and the web reader.
 - **Build:** search news sources and feeds (RSS where possible), drop duplicates (similar titles), rank by freshness and how many sources carry it, then a 5-line summary with links.
 - **Done when:** a topic gives 5 stories from the last 48 hours, no duplicates.
 
