@@ -26,7 +26,7 @@ If a session ends halfway, open a new one and say the same thing. The agent keep
 
 ## What you can have
 
-Start with the core: chat, memory you can see and edit, and a starter app with an animated orb in your colour. Then add what you need from more than 140 feature blueprints, in 14 areas:
+Start with the core: chat, memory you can see and edit, and a starter app with an animated orb in your colour. Then add what you need from about 140 feature blueprints, in 14 areas:
 
 conversation and memory, voice, knowledge and study, files and apps, web and research, screen and computer control, camera and gestures, proactive help and routines, an Android phone companion, communication, creating and building, security and privacy, self-improvement and training your own small model, and optional hardware add-ons.
 
@@ -61,7 +61,7 @@ The blueprint makes the agent build these rules into the code: it asks before an
 | [docs/](docs) | hardware tiers, architecture, safety, the starter app and orb, quality, the phone app and Tailscale, teaching and training |
 | [features/](features) | the feature blueprints |
 | [scripts/](scripts) | the read-only hardware check |
-| [templates/](templates) | the progress file the agent keeps |
+| [templates/](templates) | the progress file, the user-guide outline, the evaluation set and runner, and the offline test guard |
 
 ## Licence
 

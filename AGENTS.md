@@ -20,7 +20,7 @@ The repo has no app code on purpose. It is a blueprint: you write the code, fitt
 
 ## Stage 1: what they want (the interview)
 
-Ask these in two or three short messages, not all at once. Save every answer in `BUILD_STATE.md`.
+Ask these in four short messages (the groups below), not all at once. Save every answer in `BUILD_STATE.md`.
 
 **First message:**
 1. "What do you mainly want your AI to help with?" Offer choices, more than one allowed:
@@ -44,7 +44,8 @@ Ask these in two or three short messages, not all at once. Save every answer in 
    - camera features (gestures, "what's this?")
    - reading the screen
    - controlling apps for them
-   - a phone companion app (Android), and reaching the AI from anywhere through Tailscale
+   - a phone companion app (Android)
+   - reaching the AI from anywhere through Tailscale (needs the phone app)
    - extra hardware later (a small microcontroller board)
 7. "Can it read web pages when you ask (through a locked reader), or must it stay fully offline?"
 
@@ -55,7 +56,7 @@ Ask these in two or three short messages, not all at once. Save every answer in 
 **Fourth message (permissions):**
 10. "May I install Python and npm packages inside this folder? May I download models (I'll tell you the size first)? Is there anything you never want installed?"
 11. "Should it start by itself when you log in?" (default no)
-12. "Your chats and memories will be kept in <the default data folder for their system>. Is that fine, or should everything stay inside this project folder?"
+12. "Your chats and memories will be kept in <the default data folder for their system> (the paths are in `docs/02-architecture.md` section 5). Is that fine, or should everything stay inside this project folder?"
 
 ## Stage 2: their machine (specs check)
 
@@ -64,7 +65,7 @@ Run the spec script for their system and show the summary in plain words:
 - Windows: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/specs.ps1`
 - macOS or Linux: `bash scripts/specs.sh`
 
-It prints JSON: system, CPU, RAM, graphics card and its memory, free disk, battery, camera and microphone, Python, Node and Ollama. Save it to `BUILD_STATE.md`. Then give the machine a tier with `docs/01-hardware-tiers.md`.
+It prints JSON: system, CPU, RAM, graphics card and its memory, free disk, battery, camera and microphone, Python, Node and Ollama. Paste the JSON into `BUILD_STATE.md` under "Specs". Then give the machine a tier with `docs/01-hardware-tiers.md`.
 
 If a value is missing (for example graphics memory on some laptops), say so and use the safer, lower tier. A GPU with `"integrated": true` counts as no graphics card. Use `disk_free_gb_project` for the app and its packages, and the system drive's `disk_free_gb` for models (Ollama keeps them there by default).
 
@@ -80,7 +81,7 @@ Using the goals from stage 1, the tier from stage 2 and the tables in `docs/01-h
 - **Models:** a fast model and, if the tier allows, a deep model, plus an embedding model. Say the download size and the expected speed.
 - **Hearing and voice** (if chosen): which speech-to-text and text-to-speech, and their size.
 - **Orb level:** level 1, 2 or 3 (`docs/04-starter-app.md`), chosen from the hardware and their "how lively" answer.
-- **Features in waves:** wave 1 is always the core and the starter app. If they want the phone app, plan it by the waves in `docs/06-phone-and-remote.md` section 7. Then 3 to 6 features from `features/` that fit their goals best, in order. Mark anything their hardware can't do well, and why.
+- **Features in waves:** wave 1 is always the core and the starter app. If they want the phone app, plan it by the phone steps A to E in `docs/06-phone-and-remote.md` section 7 (those letters are the phone's own order; "wave 1, 2, 3" always means the feature waves here). Then 3 to 6 features from `features/` that fit their goals best, in order. Mark anything their hardware can't do well, and why.
 - **Disk, RAM and graphics memory** the plan needs, against what they have.
 - **What leaves the computer:** nothing, or only web reading if they allowed it. If they chose fully offline, leave out every blueprint whose **Needs** line mentions the network (mail, research, watches), even when the waves table lists it.
 - If you gave them less than they asked for (for example a calmer orb than "lively" because of the hardware), say so here and why.
@@ -89,7 +90,7 @@ Ask: "Shall I build this?" Change the plan until they say yes.
 
 ## Stage 4: the core
 
-Put the app in a folder named after the AI (`<name>/`) in the project root, beside the kit's own files; its feature modules go in `<name>/features/`. The root `features/` folder holds the blueprints: never put code there. Create the virtual environment with the same Python the specs script reported (on Windows, `py -3.X -m venv .venv`).
+Put the app in a folder named after the AI (`<name>/`) in the project root, beside the kit's own files; its feature modules go in `<name>/features/`. The root `features/` folder holds the blueprints: never put code there. Create `<name>/features/` when you build the first feature module. Create the virtual environment inside the app folder (`<name>/.venv`) with the same Python the specs script reported (on Windows, `py -3.X -m venv <name>\.venv`).
 
 Build the core from `docs/02-architecture.md`: the local server, the model runtime connection, the brain loop with tools, memory, the event bus, the safety gate, the audit log, the kill switch, the self-check command and the tests.
 
@@ -100,6 +101,7 @@ Wave 1 has no real outward tool yet, so test the confirmation card with a test-o
 - On Windows, ship a `<name>.cmd` launcher in the project root. In PowerShell the person runs `.\<name>.cmd --check`; in cmd.exe, `<name> --check`. Start the server as its own process (lesson 5 in `docs/02-architecture.md`).
 
 - Use the AI's chosen name everywhere: the folder, the window title, the data folder, the start command.
+- At first start, write the person's name, the AI's name, their goals and reply style from stage 1 into the settings file in the data folder. The app reads them from there (the first-run examples, the persona); it can't read `BUILD_STATE.md`.
 - **Done when:** `<name> --check` prints only `ok` and `warn` lines, the tests pass, and a chat message gets a streamed answer from the local model with the network blocked: a live test that refuses every connection except to 127.0.0.1 and ::1 (`docs/05-quality.md` section 3). No web tools exist yet in wave 1, so don't build them just to switch them off.
 
 ## Stage 5: the starter app and the orb
@@ -109,7 +111,7 @@ Build the starter app from `docs/04-starter-app.md`: their name, their colour, a
 Wave 1 leaves out "attach a file" (its own feature) and maths rendering (plain text is fine), unless they are in the plan.
 
 - **Done when:** the app opens with one command or a double-click. The orb shows idle, listening, thinking, speaking and error. It holds its frame-rate budget (measure it). It respects "reduce motion".
-- Test the page in your own browser tool with the server started without a window (`--no-window`). Bring that tab to the front before measuring the frame rate: browsers slow background tabs to about 1 frame a second. You can't safely close the person's own browser, so ask them to open the app once by double-click and tell you it worked.
+- Test the page in your own browser tool with the server started without a window (`--no-window`). Bring that tab to the front before measuring the frame rate: browsers slow background tabs to about 1 frame a second. You can't safely close the person's own browser, so ask them to open the app once by double-click and tell you it worked. If nobody is there to do it (a test run), write "double-click: not checked by a person yet" in `BUILD_STATE.md` and say so at the hand-over.
 
 ## Stage 6: the features, one wave at a time
 
@@ -127,9 +129,9 @@ The person can add, drop or reorder features at any time. Anything not in the pl
 
 ## Stage 7: hand over
 
-- Write `USER_GUIDE.md` for this exact build: how to start and stop it, what each feature does and how to ask for it, where the data is, how to back it up, how to update, how to remove everything.
+- Write `USER_GUIDE.md` for this exact build from `templates/USER_GUIDE.md`: how to start and stop it, what each feature does and how to ask for it, where the data is, how to back it up, how to update, how to remove everything.
 - Run the full self-check and all the tests one last time, and show the result.
-- Run the evaluation set (`docs/05-quality.md` section 4) and show the score.
+- Run the evaluation set with the runner in `templates/run_eval.py` (`docs/05-quality.md` section 4) and show the score as a range over its runs.
 - Tell them what wasn't tested on their machine (for example a phone they haven't connected yet).
 - Tell them how to make it more their own from here (`docs/07-make-it-yours.md`): persona, memory and knowledge folders now; examples after a few days of use; training a model of its own only if their hardware allows.
 
@@ -148,3 +150,6 @@ The person can add, drop or reorder features at any time. Anything not in the pl
 | `scripts/specs.ps1`, `scripts/specs.sh` | the hardware check |
 | `templates/BUILD_STATE.md` | the progress file you keep |
 | `templates/eval_set.json` | the format for the evaluation set (`docs/05-quality.md` section 4) |
+| `templates/run_eval.py` | the evaluation runner (change its `ask()` to fit the app) |
+| `templates/offline_guard.py` | the guard for the live offline test (`docs/05-quality.md` section 3) |
+| `templates/USER_GUIDE.md` | the headings for the person's guide (stage 7) |
