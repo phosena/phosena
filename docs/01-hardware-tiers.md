@@ -1,0 +1,76 @@
+# Sizing the AI to the machine
+
+Read the JSON from the specs script, pick the tier, then pick the models, voice and orb level from the tables below. When a value is unknown, choose the lower tier.
+
+## 1. Usable memory
+
+- **Graphics memory budget** = 70% of the largest graphics card's memory (`vram_gb`). Windows and the screen take the rest.
+- **Apple Silicon** (`unified_memory: true`): RAM and graphics memory are shared, so the budget = 60% of `ram_gb`.
+- **RAM rule:** at least 4 GB must stay free for the person, so the CPU-side budget = `ram_gb` - 4 - what their own apps normally use.
+- **Integrated graphics only** (`"integrated": true` in the JSON: Intel UHD/Iris, AMD Radeon without dedicated memory): treat as no graphics card. Models run on the CPU.
+- **A deep model "part on the card"** fits only if (its size - the graphics budget) is less than the CPU-side budget. Example: a 6.6 GB model with a 4.2 GB card budget needs 2.4 GB of RAM on top of the 4 GB kept free. If it doesn't fit, Deep = the fast model with thinking on, and the code checks free RAM before every deep load.
+- **Already below budget:** if `ram_free_gb` is under 4 when you start, plan the fast model only (plus the small embedding model on the CPU), load nothing else, and tell the person why. If `vram_free_gb` is far below the budget, another program is using the card: see section 3, rule 7.
+
+## 2. Tiers
+
+| Tier | Machine | Fast model | Deep model | Speed to expect |
+|---|---|---|---|---|
+| **1 Light** | no graphics card or under 4 GB, 8 to 16 GB RAM | 1 to 4B, Q4, on CPU | none (use the fast one with thinking on) | 5 to 15 words/s |
+| **2 Standard** | 4 to 6 GB graphics, 16 GB RAM | 4B, Q4, fully on the card | 8 to 9B, Q4, part on the card, loaded only when needed | 40 to 60 words/s fast, 8 to 15 deep |
+| **3 Strong** | 8 to 12 GB graphics, 16 to 32 GB RAM | 4B, Q4 | 8 to 14B, Q4, on the card | 50+ fast, 25 to 40 deep |
+| **4 Workstation** | 16 GB+ graphics, 32 GB+ RAM | 4 to 8B | 14 to 32B, or a 30B-class mixture-of-experts model | 60+ fast, 30+ deep |
+| **Apple** | M-series, by unified memory: 16 GB = tier 2, 24 to 32 GB = tier 3, 48 GB+ = tier 4 | same as the tier | same as the tier | similar to the tier |
+
+Then **measure**: run 3 test prompts and time them. If the fast model gives fewer than 10 words a second, drop one size. If the deep model takes over 60 s for a normal answer, offer to switch it off or drop a size.
+
+## 3. Choosing the actual models
+
+Models change every month, so check before you download:
+
+1. The model must support **tool calling**. In Ollama, `ollama show <model>` must list `tools` under capabilities.
+2. Fast and deep models from the **same family** share a tokenizer. The fast one can then be the draft model for the deep one (llama.cpp `-md`), which often gives 1.5 to 2x speed with the same output.
+3. Use **Q4_K_M** quantisation (Q5 if there's room). Below Q4, small models get much worse at picking tools.
+4. Pick one **context size** (8k to 16k) and use the same number everywhere. In Ollama, a request with a different `num_ctx` reloads the model and costs seconds.
+5. Examples that work well (December 2026): `qwen3.5:4b` (fast), `qwen3.5:9b` (deep), `qwen3-embedding:0.6b` (memory search). Check https://ollama.com/library for newer ones of the same size.
+6. Only one model on the card at a time on tiers 1 and 2. Keep the fast model loaded, load the deep one when asked, then unload it (`keep_alive`).
+7. **A shared runtime.** If `loaded_models` shows models another program loaded, use the same context size for the same model, don't load more onto the card than fits beside them, and never unload a model you didn't load. Ask the person before planning anything that would push their other program's model out. Every request also resets a model's timer: when you use a model another program loaded, send a `keep_alive` no shorter than its remaining time (`expires_at` in `/api/ps`), and never `0`.
+8. **Thinking models** (Qwen3.5 and others list `thinking` under capabilities) think by default. Send `"think": false` for Fast replies and `true` only for Deep, or the first word takes much longer.
+
+**Embedding model** (for memory and document search): about 0.6B. It runs fine on the CPU but takes about 1.2 GB of RAM when loaded; keep it off the graphics card with `"options": {"num_gpu": 0}`. Without one, memory search falls back to matching words.
+
+**Check free RAM before every load**, not only at plan time: the person's own apps change it all day. If a load would break the 4 GB rule, skip it and fall back (Deep to the fast model, meaning search to word search) and say so.
+
+**Vision model** (only if they chose camera or screen features): tier 2 and below, use OCR plus a very small vision model, or none. Tier 3 and up, a 7 to 8B vision-language model (for example the Qwen-VL family), loaded only when used.
+
+## 4. Hearing and voice
+
+| Tier | Speech to text | Text to speech | Wake word |
+|---|---|---|---|
+| 1 | faster-whisper `base` or `tiny`, int8, CPU (or whisper.cpp) | Piper or KittenTTS (tiny, CPU) | openWakeWord, CPU |
+| 2 | faster-whisper `small`, on the card if there's room, else CPU int8 | Kokoro (82M), CPU or card | openWakeWord |
+| 3 to 4 | faster-whisper `large-v3-turbo` on the card | Kokoro | openWakeWord |
+
+- Keep the speech model **warm** (loaded) if they use voice often. A cold start adds seconds to every reply.
+- Train a custom wake word for their AI's name with openWakeWord's training notebook. It takes a few hundred synthetic samples, no recordings needed.
+- Repos: https://github.com/SYSTRAN/faster-whisper, https://github.com/ggml-org/whisper.cpp, https://github.com/hexgrad/kokoro, https://github.com/KittenML/KittenTTS, https://github.com/OHF-Voice/piper1-gpl, https://github.com/dscripka/openWakeWord
+
+## 5. Orb level
+
+| Level | Draws with | Choose when |
+|---|---|---|
+| 1 Calm | CSS and SVG only | tier 1, on battery, "calm", or reduce-motion is on |
+| 2 Normal | Canvas 2D, a few hundred particles | tier 2, or tier 3+ with "calm" |
+| 3 Lively | WebGL (three.js or raw shaders), thousands of particles | tier 3+ with a dedicated card and "normal" or "lively" |
+
+The orb drops a level by itself if it can't hold its frame budget, or when the laptop goes on battery (`docs/04-starter-app.md`).
+
+## 6. Features that need more
+
+| Feature group | Needs |
+|---|---|
+| Camera: gestures, gaze, "what's this?" | a webcam, tier 2+. Gestures work on CPU (MediaPipe). |
+| Screen reading and app control | tier 2+. The vision-based control needs tier 3+ to be pleasant. |
+| Research team (several agents) | tier 3+, or tier 2 with patience (runs one agent at a time) |
+| Fine-tuning their own small model | an NVIDIA card with 6 GB+, or Apple Silicon with 16 GB+ (`docs/07-make-it-yours.md` section 4) |
+| Phone companion | an Android phone, Android Studio to build it; Tailscale on both for use away from home (`docs/06-phone-and-remote.md`) |
+| Hardware add-ons | an ESP32-S3 board and a USB cable |
