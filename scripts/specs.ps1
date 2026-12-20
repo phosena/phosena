@@ -42,11 +42,11 @@ $gpus = @($gpus | Where-Object { $_.name -notmatch "Basic Display|Remote Display
 $sysDrive = ($env:SystemDrive).TrimEnd(':')
 $disk = Get-PSDrive $sysDrive
 $projDisk = (Get-Item -LiteralPath (Get-Location).Path).PSDrive
-# Models already loaded in Ollama (maybe by another program): name, size, context length
+# Models already loaded in Ollama (maybe by another program): name, size, context length, when its timer ends
 $loaded = @()
 try {
     $ps = Invoke-RestMethod -Uri 'http://127.0.0.1:11434/api/ps' -TimeoutSec 3
-    foreach ($m in $ps.models) { $loaded += [ordered]@{ name = $m.name; size_gb = (GB $m.size); vram_gb = (GB $m.size_vram); context_length = $m.context_length } }
+    foreach ($m in $ps.models) { $loaded += [ordered]@{ name = $m.name; size_gb = (GB $m.size); vram_gb = (GB $m.size_vram); context_length = $m.context_length; expires_at = $(if ($m.expires_at -is [datetime]) { $m.expires_at.ToUniversalTime().ToString('o') } else { [string]$m.expires_at }) } }
 } catch { $loaded = $null }
 # Models already downloaded
 $pulled = @()
