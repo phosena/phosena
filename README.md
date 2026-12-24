@@ -1,3 +1,5 @@
+![Build your own AI. Read AGENTS.md and build my local AI.](docs/banner.jpg)
+
 # PHOSENA: build your own local AI with your coding agent
 
 This repo has no app to download. It's a complete blueprint that your coding agent reads and then builds **your own** personal AI from, on **your own** computer:
@@ -13,7 +15,11 @@ This repo has no app to download. It's a complete blueprint that your coding age
 2. Clone this repo, or download it, and open the folder in that agent.
 3. Say:
 
-> Read AGENTS.md and build my local AI.
+```
+Read AGENTS.md and build my local AI.
+```
+
+Already have a name for it? Add: "Call it Ada."
 
 The agent then:
 1. **Asks** what you mainly want it for, what to call it, and how it should look and sound.
@@ -26,7 +32,7 @@ If a session ends halfway, open a new one and say the same thing. The agent keep
 
 ## What you can have
 
-Start with the core: chat, memory you can see and edit, and a starter app with an animated orb in your colour. Then add what you need from about 140 feature blueprints, in 14 areas:
+Start with the core: chat, memory you can see and edit, and a starter app with an animated orb in your colour. Then add what you need from 144 feature blueprints, in 14 areas:
 
 conversation and memory, voice, knowledge and study, files and apps, web and research, screen and computer control, camera and gestures, proactive help and routines, an Android phone companion, communication, creating and building, security and privacy, self-improvement and training your own small model, and optional hardware add-ons.
 

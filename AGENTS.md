@@ -20,7 +20,7 @@ The repo has no app code on purpose. It is a blueprint: you write the code, fitt
 
 ## Stage 1: what they want (the interview)
 
-Ask these in four short messages (the groups below), not all at once. Save every answer in `BUILD_STATE.md`.
+Ask these in four short messages (the groups below), not all at once. Save every answer in `BUILD_STATE.md`. If their first message already answers one (for example "Call it Ada"), write that down and don't ask it again.
 
 **First message:**
 1. "What do you mainly want your AI to help with?" Offer choices, more than one allowed:
