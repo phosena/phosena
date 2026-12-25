@@ -3,6 +3,12 @@
 $ErrorActionPreference = "SilentlyContinue"
 
 function GB($bytes) { if ($bytes) { [math]::Round([double]$bytes / 1GB, 1) } else { $null } }
+# Graphics that are part of the processor and borrow the computer's RAM
+function Integrated($name) {
+    if ($name -match '^Intel') { return $name -notmatch 'Arc\(TM\) (A\d|B[57]\d|Pro [AB]\d)' }   # these Arc models are real cards
+    if ($name -match '^AMD|^Radeon') { return $name -match '^(AMD )?Radeon(\(TM\))? Graphics|Radeon(\(TM\))? \d{3}M\b|Radeon\(TM\) (RX )?Vega' -and $name -notmatch 'Radeon(\(TM\))? (RX|Pro|HD|R[579]) ?\d' }
+    return $name -match 'Adreno'
+}
 function Ver($exe, [string[]]$argv) {
     if (-not (Get-Command $exe -ErrorAction SilentlyContinue)) { return $null }
     try { $out = (& $exe @argv 2>&1 | Out-String).Trim() } catch { return $null }
@@ -16,14 +22,14 @@ $cs = Get-CimInstance Win32_ComputerSystem
 
 # Graphics: the registry has the real memory size (Win32_VideoController stops at 4 GB)
 $gpus = @()
-$cls = "HKLM:\SYSTEM\ControlSet001\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}"
+$cls = "HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}"
 Get-ChildItem $cls | Where-Object { $_.PSChildName -match '^\d{4}$' } | ForEach-Object {
     $p = Get-ItemProperty $_.PSPath
     $name = $p.DriverDesc
     if (-not $name) { return }
     $mem = $p.'HardwareInformation.qwMemorySize'
     if (-not $mem) { $raw = $p.'HardwareInformation.MemorySize'; if ($raw -is [byte[]]) { $mem = [BitConverter]::ToUInt32($raw, 0) } else { $mem = $raw } }
-    $integrated = [bool]($name -match 'Intel\(R\) (UHD|Iris|HD) Graphics|^AMD Radeon\(TM\) Graphics$|Radeon\(TM\) Vega|^Radeon Graphics')
+    $integrated = [bool](Integrated $name)
     $gpus += [ordered]@{ name = $name; vram_gb = (GB $mem); vram_free_gb = $null; integrated = $integrated }
 }
 # NVIDIA: exact total and free memory
@@ -59,11 +65,11 @@ $cams = @(Get-PnpDevice -PresentOnly -Class Camera, Image | Where-Object Status 
 $mics = @(Get-PnpDevice -PresentOnly -Class AudioEndpoint | Where-Object { $_.Status -eq 'OK' -and $_.FriendlyName -match 'Microphone|Mic|Headset' } | ForEach-Object FriendlyName)
 
 $py = Ver "py" @("-3", "--version"); if (-not $py) { $py = Ver "python" @("--version") }
-$ollama = Ver "ollama" @("--version")
-if (-not $ollama) {
-    $guess = Join-Path $env:LOCALAPPDATA "Programs\Ollama\ollama.exe"
-    if (Test-Path $guess) { $ollama = (& $guess --version 2>&1 | Out-String).Trim() }
-}
+# While its server is off, Ollama prints a warning first and its version on the next line
+$ollama = $null
+$exe = (Get-Command ollama -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source
+if (-not $exe) { $exe = Join-Path $env:LOCALAPPDATA "Programs\Ollama\ollama.exe" }
+if ((Test-Path $exe) -and ((& $exe --version 2>&1 | Out-String) -match 'version is (\S+)')) { $ollama = $Matches[1] }
 
 [ordered]@{
     system       = "Windows"
