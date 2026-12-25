@@ -63,5 +63,6 @@ Every blueprint has **What** it does for the person, **Build** (how) and **Done 
 
 ## Mood-aware tone (optional)
 - **What:** if the person seems tired or stressed (from their words, or late-night use), the AI keeps replies gentler and shorter.
+- **Build:** one extra line in the system prompt, switched on by simple signs (the hour, the words of this message). The sign is worked out fresh for each message and thrown away.
 - **Safety:** only changes tone; never labels or diagnoses, never stores mood history unless asked; can be switched off.
 - **Done when:** a stressed message gets a calmer, shorter reply; nothing about mood is saved.

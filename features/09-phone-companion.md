@@ -85,10 +85,12 @@ Read `docs/06-phone-and-remote.md` first (pairing, Tailscale, staying alive in t
 - **Done when:** a played doorbell sound raises one alert.
 
 ## Wake-up call, driving mode, walk me home, place reminders
+- **What:** four small helpers that use the phone's sensors. Build only the ones the person wants.
 - **Wake-up call:** an alarm window; it rings when the phone senses movement (light sleep), at the latest at the end of the window.
 - **Driving mode:** detects driving (or a button); silences the phone; optionally sends one fixed auto-reply per contact per trip.
 - **Walk me home:** on demand, shares live location with chosen contacts until the person arrives or stops it.
 - **Place reminders:** "remind me to buy milk when I reach the shop"; geofences; the note stays private.
+- **Build:** exact alarms and the motion sensor for the first two; a foreground service with a visible notification and geofences for the last two. Location is read only while one of them is in use.
 - **Done when:** each works in a test (a simulated location for the place ones).
 
 ## TV and AC remote

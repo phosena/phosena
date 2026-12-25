@@ -17,7 +17,7 @@ Each file holds blueprints for one area. Every blueprint has **What**, **Build**
 | `11-create-and-build.md` | social posts, short videos, audience test, proof of authorship, prototypes, web apps, coding helper, devlogs, opportunities, ideas, best-of-several, debate, agent team |
 | `12-security-privacy.md` | guard mode, scam check, home network, computer check, silent SOS, offline relay, own home devices, backups, self-test, self-healing |
 | `13-self-improvement.md` | use log, self-grading, yardstick, tool drill, mixed-language data, fine-tuning, small experts, experiments, self-written skills, learning a craft |
-| `14-hardware-addons.md` | desk heartbeat, power-off reasons, Wi-Fi presence, USB keyboard and mouse, phone as mouse, ultrasonic sensing |
+| `14-hardware-addons.md` | desk heartbeat, power-off reasons, desk buttons, Wi-Fi presence, USB keyboard and mouse, phone as mouse, ultrasonic sensing |
 
 ## Good first waves by goal
 
