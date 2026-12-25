@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-at="home">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="referrer" content="no-referrer">
+<title>Your AI</title>
+<link rel="icon" id="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="orb.js" defer></script>
+<script src="preview.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#input">Skip to the message box</a>
+
+<aside id="side">
+  <header>
+    <div id="dock"></div>
+    <img id="mark" alt="" width="28" height="28">
+    <strong class="ai-name"></strong>
+    <span id="status" role="status"></span>
+    <div id="senses" role="status"></div>
+    <button id="menu" class="quiet" aria-expanded="false" aria-controls="shelf">Menu</button>
+  </header>
+  <div id="shelf">
+    <button id="new" class="lit">New chat</button>
+    <nav id="recent" aria-label="Recent chats"></nav>
+    <nav id="pages" aria-label="Pages"></nav>
+    <button id="stop" class="quiet" title="Ctrl+Shift+K">Stop everything</button>
+  </div>
+</aside>
+
+<main>
+  <section id="talk" aria-label="Chat">
+    <div id="stage"><div id="orb"></div></div>
+    <h1 id="hello"></h1>
+    <p id="hello-more" hidden></p>
+    <div id="log" role="log" aria-label="Messages"></div>
+    <form id="ask">
+      <div class="bar lit">
+        <textarea id="input" rows="1" aria-label="Message" autocomplete="off"></textarea>
+        <button type="button" id="mic" class="quiet" aria-pressed="false" hidden>Speak</button>
+        <button type="button" id="deep" class="quiet" aria-pressed="false" title="Think longer before answering">Deep</button>
+        <button id="send" aria-label="Send"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M12 19V5.5M5.8 11.5 12 5.3l6.2 6.2"/><path class="halt" d="M7.5 7.5h9v9h-9z"/></svg></span></button>
+      </div>
+    </form>
+    <div id="ideas"></div>
+    <div id="know" hidden></div>
+  </section>
+  <section id="page" tabindex="-1" hidden></section>
+</main>
+
+<dialog id="card" class="lit" aria-labelledby="card-title" aria-describedby="card-text">
+  <h2 id="card-title"></h2>
+  <div id="card-text"></div>
+  <p class="soft">Nothing has happened yet. No answer means no.</p>
+  <div class="ends"><button id="cancel" class="lit" autofocus>Cancel</button><button id="allow" class="lit">Allow</button></div>
+  <i id="card-time"></i>
+</dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>
