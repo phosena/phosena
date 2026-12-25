@@ -22,10 +22,10 @@ Every blueprint has **What** it does for the person, **Build** (how) and **Done 
 - **Done when:** "what's 18% of 2,450 plus 375" and "solve x^2 - 5x + 6 = 0" are right, and the trace shows the tool call.
 
 ## Memory you can see
-- **What:** "remember that my exam is on the 12th" saves it; "what do you remember about my exam" finds it; the Memory page lists and deletes everything.
-- **Build:** `remember`, `recall` and `forget` tools; embeddings plus keyword search; each memory has a source (which chat) and a date. When the model thinks something is worth keeping, it asks "Shall I remember that?" instead of saving silently.
+- **What:** "remember that my exam is on the 12th" saves it; "what do you remember about my exam" finds it; the Memory page lists everything and lets the person change or delete it.
+- **Build:** `remember`, `recall` and `forget` tools; embeddings plus keyword search; each memory has a source (which chat) and a date. When the model thinks something is worth keeping, it asks "Shall I remember that?" instead of saving silently. Changing a memory goes through the same checks as saving one, and its embedding is made again.
 - **Safety:** no passwords or ID numbers in memory (mask and refuse).
-- **Done when:** save, find by meaning ("when's my test" finds "exam"), and delete all work; a password-looking value is refused. If this machine has no room for the embedding model, `docs/05-quality.md` section 3 says how to prove it.
+- **Done when:** save, find by meaning ("when's my test" finds "exam"), change and delete all work; a changed memory answers with its new words; a password-looking value is refused, also when it is typed into a change. If this machine has no room for the embedding model, `docs/05-quality.md` section 3 says how to prove it.
 
 ## Attach files to a message
 - **What:** drop a PDF, Word, PowerPoint, spreadsheet, text, code or image file and ask about it.
