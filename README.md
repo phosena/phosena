@@ -2,12 +2,16 @@
 
 # PHOSENA: build your own local AI with your coding agent
 
-This repo has no app to download. It's a complete blueprint that your coding agent reads and then builds **your own** personal AI from, on **your own** computer:
+This isn't an app you download and run. It's a complete blueprint that your coding agent reads and then builds **your own** personal AI from, on **your own** computer:
 
 - with the name **you** choose
 - for what **you** want it to do
 - sized to **your** hardware: the right models, voice and animations for your machine
 - running locally: your chats, files and voice stay on your computer
+
+![The app page: a blue glass orb above the words Good morning, Sam. Below it six more orbs in other colours, one for each name.](docs/app.jpg)
+
+Its face is ready: a finished app page with a glass orb. The glass is cut from the name you choose, so your AI's orb is its own. See yours now, before anything is built: get this repo, double-click `starter-app/index.html` and type a name.
 
 ## How to use it
 
@@ -38,7 +42,7 @@ If a session ends halfway, open a new one and say the same thing. The agent keep
 
 ## What you can have
 
-Start with the core: chat, memory you can see and edit, and a starter app with an animated orb in your colour. Then add what you need from 144 feature blueprints, in 14 areas:
+Start with the core: chat, a memory you can see and edit, exact maths, and the app page with your orb. Then add what you need from 144 feature blueprints, in 14 areas:
 
 conversation and memory, voice, knowledge and study, files and apps, web and research, screen and computer control, camera and gestures, proactive help and routines, an Android phone companion, communication, creating and building, security and privacy, self-improvement and training your own small model, and optional hardware add-ons.
 
@@ -61,7 +65,7 @@ You name it. Then you teach it: its personality, what it should remember, your o
 
 It works on modest machines too. The agent picks smaller models and a calmer orb, and tells you honestly what will be slow.
 
-**What has been tested:** the core and the starter app were built from scratch three times on Windows 11. The macOS and Linux parts follow the official documentation, and the hardware check was tested on simulated Macs and Linux computers, not on real ones yet. If something breaks there, please open an issue.
+**What has been tested:** coding agents built the core from scratch four times on Windows 11. The app page was then checked with one of those AIs behind it, in Chrome and Edge. The macOS and Linux parts follow the official documentation, and the hardware check was tested on simulated Macs and Linux computers, not on real ones yet. If something breaks there, please open an issue.
 
 ## Safety
 
@@ -72,13 +76,14 @@ The blueprint makes the agent build these rules into the code: it asks before an
 | | |
 |---|---|
 | [AGENTS.md](AGENTS.md) | the playbook the agent follows |
-| [docs/](docs) | hardware tiers, architecture, safety, the starter app and orb, quality, the phone app and Tailscale, teaching and training |
+| [starter-app/](starter-app) | the finished app page with the glass orb, and what the server behind it must answer |
+| [docs/](docs) | hardware tiers, architecture, safety, the app page and orb, quality, the phone app and Tailscale, teaching and training |
 | [features/](features) | the feature blueprints |
 | [scripts/](scripts) | the read-only hardware check |
 | [templates/](templates) | the progress file, the user-guide outline, the evaluation set and runner, and the offline test guard |
 
 ## Licence
 
-MIT, see [LICENSE](LICENSE). The models and libraries your agent installs have their own licences; the agent tells you when one needs your attention.
+MIT, see [LICENSE](LICENSE). The font of the app page, Schibsted Grotesk, comes with [its own](starter-app/type-licence.txt) (SIL Open Font License). The models and libraries your agent installs have their own licences too; the agent tells you when one needs your attention.
 
 Site: [phosena.in](https://phosena.in)

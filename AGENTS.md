@@ -2,7 +2,7 @@
 
 You are a coding agent (Claude Code, Codex, Antigravity, OpenCode, Gemini CLI, Cursor or similar). The person who opened this repo wants their **own** personal AI running on **their own computer**: their name for it, their goals, sized to their hardware. This file is your playbook. Follow it in order.
 
-The repo has no app code on purpose. It is a blueprint: you write the code, fitted to this person and this machine.
+The repo is a blueprint: you write the code, fitted to this person and this machine. One part is ready-made: `starter-app/` holds the finished app page with its glass orb, so you build the server behind it, not another page.
 
 ## Ground rules (apply to every stage)
 
@@ -11,7 +11,7 @@ The repo has no app code on purpose. It is a blueprint: you write the code, fitt
 3. **Ask before:** installing any program, downloading more than 500 MB, changing system settings, anything that needs administrator rights, or anything that costs money. Leave passwords, sign-ins, payment and security prompts to the person.
 4. **Local first.** The AI must work with the network off. No cloud model, paid API or account unless the person asks for one.
 5. **Stay in the project folder.** Write only inside it and inside the AI's data folder (`docs/02-architecture.md` section 5; ask where it goes in stage 1). Never delete or move the person's own files while building. Keep tool caches inside too: `pip install --no-cache-dir` (or set `PIP_CACHE_DIR` to `.pip-cache` in the project), and run pytest with `--basetemp=<project>/.pytest-tmp`.
-6. **Safety is not optional.** Build every rule in `docs/03-safety.md` into the code, not only into prompts. Never build tools to break into accounts, devices or networks that aren't the person's own, even if asked.
+6. **Safety is not optional.** Build every rule in `docs/03-safety.md` that touches what you are building into the code, not only into prompts. Its backups (section 12) come with **Encrypted backups** in `features/12-security-privacy.md`. Until that is built, say at every hand-over that there is no backup yet. Never build tools to break into accounts, devices or networks that aren't the person's own, even if asked.
 7. **Be honest about the machine.** If a feature won't run well on this hardware, say so and offer the lighter version. Don't promise speed you haven't measured.
 8. **Every step ends with a test that passes.** Each blueprint has a "Done when" check. Run it, show the result, and only then mark the step done.
 9. **One step at a time.** Build, test, show the person, then ask before the next step. Small working pieces beat a big broken one. If the person approves several steps at once ("build wave 1, then stop"), write that approval in `BUILD_STATE.md` and don't ask again for those steps.
@@ -38,7 +38,8 @@ Ask these in four short messages (the groups below), not all at once. Save every
 **Second message:**
 4. Personality: calm, friendly, upbeat, formal, or their own words. Reply length: short (default), normal or detailed.
 5. Languages it should understand and speak.
-6. Which of these should it have? Each defaults to **no** until they say yes:
+6. If they chose studying or office work: "Is there a folder of notes or documents it should answer from?" It only reads there. More folders can follow later.
+7. Which of these should it have? Each defaults to **no** until they say yes:
    - voice (talk and listen)
    - a wake word ("Hey <name>")
    - camera features (gestures, "what's this?")
@@ -47,16 +48,22 @@ Ask these in four short messages (the groups below), not all at once. Save every
    - a phone companion app (Android)
    - reaching the AI from anywhere through Tailscale (needs the phone app)
    - extra hardware later (a small microcontroller board)
-7. "Can it read web pages when you ask (through a locked reader), or must it stay fully offline?"
+8. "Can it read web pages when you ask (through a locked reader), or must it stay fully offline?"
 
 **Third message (looks):**
-8. One accent colour (a name or hex), and light or dark.
-9. How lively the orb should be: calm, normal or lively. You'll match it to the hardware in stage 3.
+9. One accent colour (a name or hex), and light or dark.
+10. How lively the orb should be: calm, normal or lively. You'll match it to the hardware in stage 3.
+
+Then let them see it, before anything is built. `starter-app/index.html` opens with a double-click and shows their AI with made-up answers. To open it with their own answers, give the browser this address (start the browser program itself, for example `msedge`, because opening the address like a file may drop the part after the `?`):
+
+`file:///<this folder>/starter-app/index.html?name=Ada&you=Sam&colour=35b6ff&theme=dark`
+
+The glass of the orb is cut from the name, so every name gives a different one. They can type another name into the greeting and try colours in Settings there. Write down what they settle on.
 
 **Fourth message (permissions):**
-10. "May I install Python and npm packages inside this folder? May I download models (I'll tell you the size first)? Is there anything you never want installed?"
-11. "Should it start by itself when you log in?" (default no)
-12. "Your chats and memories will be kept in <the default data folder for their system> (the paths are in `docs/02-architecture.md` section 5). Is that fine, or should everything stay inside this project folder?"
+11. "May I install Python and npm packages inside this folder? May I download models (I'll tell you the size first)? Is there anything you never want installed?"
+12. "Should it start by itself when you log in?" (default no)
+13. "Your chats and memories will be kept in <the default data folder for their system> (the paths are in `docs/02-architecture.md` section 5). Is that fine, or should everything stay inside this project folder?"
 
 ## Stage 2: their machine (specs check)
 
@@ -65,7 +72,7 @@ Run the spec script for their system and show the summary in plain words:
 - Windows: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/specs.ps1`
 - macOS or Linux: `bash scripts/specs.sh`
 
-It prints JSON: system, CPU, RAM, graphics card and its memory, free disk, battery, camera and microphone, Python, Node and Ollama. Paste the JSON into `BUILD_STATE.md` under "Specs". Then give the machine a tier with `docs/01-hardware-tiers.md`.
+It prints JSON: system, CPU, RAM, graphics card and its memory, free disk, battery, camera and microphone, whether the system asks apps to keep still (`animations`), Python, Node and Ollama. Paste the JSON into `BUILD_STATE.md` under "Specs". Then give the machine a tier with `docs/01-hardware-tiers.md`.
 
 If a value is missing (for example graphics memory on some laptops), say so and use the safer, lower tier. A GPU with `"integrated": true` counts as no graphics card. Use `disk_free_gb_project` for the app and its packages, and the system drive's `disk_free_gb` for models (Ollama keeps them there by default).
 
@@ -84,8 +91,8 @@ Using the goals from stage 1, the tier from stage 2 and the tables in `docs/01-h
 
 - **Models:** a fast model and, if the tier allows, a deep model, plus an embedding model. Say the download size and the expected speed.
 - **Hearing and voice** (if chosen): which speech-to-text and text-to-speech, and their size.
-- **Orb level:** level 1, 2 or 3 (`docs/04-starter-app.md`), chosen from the hardware and their "how lively" answer.
-- **Features in waves:** wave 1 is always the core and the starter app. If they want the phone app, plan it by the phone steps A to E in `docs/06-phone-and-remote.md` section 7 (those letters are the phone's own order; "wave 1, 2, 3" always means the feature waves here). Then 3 to 6 features from `features/` that fit their goals best, in order. Mark anything their hardware can't do well, and why.
+- **Orb level:** level 1, 2 or 3 (`docs/01-hardware-tiers.md` section 5), chosen from the hardware and their "how lively" answer. If `animations` is false in the specs, their computer asks apps to keep still: say that the orb will stand still and only change its light, and that Settings, Movement, "Always" lets it move.
+- **Features in waves:** wave 1 is always the core and the app page. If they want the phone app, plan it by the phone steps A to E in `docs/06-phone-and-remote.md` section 7 (those letters are the phone's own order; "wave 1, 2, 3" always means the feature waves here). Then 3 to 6 features from `features/` that fit their goals best, in order. Mark anything their hardware can't do well, and why.
 - **Disk, RAM and graphics memory** the plan needs, against what they have.
 - **What leaves the computer:** nothing, or only web reading if they allowed it. If they chose fully offline, leave out every blueprint whose **Needs** line mentions the network (mail, research, watches), even when the waves table lists it.
 - If you gave them less than they asked for (for example a calmer orb than "lively" because of the hardware), say so here and why.
@@ -94,29 +101,34 @@ Ask: "Shall I build this?" Change the plan until they say yes.
 
 ## Stage 4: the core
 
-Put the app in a folder named after the AI (`<name>/`) in the project root, beside the kit's own files; its feature modules go in `<name>/features/`. The root `features/` folder holds the blueprints: never put code there. Create `<name>/features/` when you build the first feature module. Create the virtual environment inside the app folder (`<name>/.venv`) with Python 3.12 (stage 2): `py -3.12 -m venv <name>\.venv` on Windows, `python3.12 -m venv <name>/.venv` elsewhere.
+Put the app in a folder named after the AI (`<name>/`) in the project root, beside the kit's own files; its feature modules go in `<name>/features/`. The root `features/` folder holds the blueprints: never put code there. Create `<name>/features/` when you build the first feature module. Create the virtual environment inside the app folder (`<name>/.venv`) with the Python from stage 2: `py -3.12 -m venv <name>\.venv` on Windows, `python3.12 -m venv <name>/.venv` elsewhere. If they have 3.11 and not 3.12, use 3.11 in the same commands.
 
-Build the core from `docs/02-architecture.md`: the local server with its guard against other websites (section 1), the model runtime connection, the brain loop with tools, memory, the event bus, the safety gate, the audit log, the kill switch, the self-check command and the tests.
+Build the core from `docs/02-architecture.md`: the local server with its guard against other websites (section 1), the model runtime connection, the brain loop with tools, memory, the event bus, the safety gate, the audit log, the kill switch, the self-check command and the tests. Build in the `test` flag from the first day (section 14, lesson 6), so that your own tests never touch what the person really saved.
 
 The core also includes these blueprints from `features/01-conversation-memory.md`: **Chat with a local model**, **Persona and reply style**, **Memory you can see** and **Exact maths** (the brain's "numbers come from tools" rule needs the `calculate` tool from day one). Create the `jobs` table now, but build the scheduler loop with the first feature that needs it. The kill switch in wave 1 is a button, an in-window shortcut (Ctrl+Shift+K) and a `<name> --stop` command; `<name> --quit` ends the server. A global hotkey is optional (`docs/02-architecture.md` section 8).
 
 Wave 1 has no real outward tool yet, so test the confirmation card with a test-only outward tool registered inside the test (for example a fake `send_email`), and with the real "Forget everything".
 
-- On Windows, ship a `<name>.cmd` launcher in the project root. In PowerShell the person runs `.\<name>.cmd --check`; in cmd.exe, `<name> --check`. Start the server as its own process (lesson 5 in `docs/02-architecture.md`).
+- On Windows, ship a `<name>.cmd` launcher in the project root. In PowerShell the person runs `.\<name>.cmd --check`; in cmd.exe, `<name> --check`; from Git Bash, use `./<name>.cmd --check`. Start the server as its own process (lesson 5 in `docs/02-architecture.md`).
 - On macOS, ship `<name>.command` (a double-click in Finder opens it). On Linux, ship `<name>.sh` and a `.desktop` file. Make them executable (`chmod +x`). They can't be called just `<name>`: the app folder already has that name. Wherever this kit says `<name> --check`, it means the launcher for their system, for example `./<name>.command --check`.
 
 - Use the AI's chosen name everywhere: the folder, the window title, the data folder, the start command.
 - At first start, write the person's name, the AI's name, their goals and reply style from stage 1 into the settings file in the data folder. The app reads them from there (the first-run examples, the persona); it can't read `BUILD_STATE.md`.
 - **Done when:** `<name> --check` prints only `ok` and `warn` lines, the tests pass, and a chat message gets a streamed answer from the local model with the network blocked: a live test that refuses every connection except to 127.0.0.1 and ::1 (`docs/05-quality.md` section 3). No web tools exist yet in wave 1, so don't build them just to switch them off.
 
-## Stage 5: the starter app and the orb
+## Stage 5: the app page and the orb
 
-Build the starter app from `docs/04-starter-app.md`: their name, their colour, a chat, a memory page, settings, and the orb at the level chosen in stage 3, with its five states.
+The page is finished: chat, memory, activity, settings, the yes/no card and the orb. Don't write another one.
 
-Wave 1 leaves out "attach a file" (its own feature) and maths rendering (plain text is fine), unless they are in the plan.
+1. Copy `starter-app/` to `<name>/web/` and serve it as `starter-app/API.md` describes.
+2. Make the server answer every route and event in that file. Names, colour, theme and orb level come from the settings.
+3. Run `python <name>/web/check_api.py <port>` and fix the server until every line says `ok`.
+4. Open it in a window of its own (`docs/04-starter-app.md` section 2).
 
-- **Done when:** the app opens with one command or a double-click. The orb shows idle, listening, thinking, speaking and error. It holds its frame-rate budget (measure it). It respects "reduce motion".
-- Test the page in your own browser tool with the server started without a window (`--no-window`). Bring that tab to the front before measuring the frame rate: browsers slow background tabs to about 1 frame a second. You can't safely close the person's own browser, so ask them to open the app once by double-click and tell you it worked. If nobody is there to do it (a test run), write "double-click: not checked by a person yet" in `BUILD_STATE.md` and say so at the hand-over.
+Change the page only where the person asks for it. A feature that needs a page adds one small file (`starter-app/API.md`, "A page for a feature"). Wave 1 leaves out attaching files and maths rendering, unless they are in the plan.
+
+- **Done when:** the check is all `ok`. The app opens with one command or a double-click. In Settings, "Test the orb" shows idle, listening, thinking, speaking and error, and the numbers there stay inside the budget (`docs/04-starter-app.md` section 4) while the model is loaded.
+- Test the page in your own browser tool with the server started without a window (`--no-window`) and `?test=1` at the end of the address, so your messages are marked as tests. Bring that tab to the front before measuring the frame rate: browsers slow background tabs to about 1 frame a second. You can't safely close the person's own browser, so ask them to open the app once by double-click and tell you it worked. If nobody is there to do it (a test run), write "double-click: not checked by a person yet" in `BUILD_STATE.md` and say so at the hand-over.
 
 ## Stage 6: the features, one wave at a time
 
@@ -137,7 +149,7 @@ The person can add, drop or reorder features at any time. Anything not in the pl
 - Write `USER_GUIDE.md` for this exact build from `templates/USER_GUIDE.md`: how to start and stop it, what each feature does and how to ask for it, where the data is, how to back it up, how to update, how to remove everything.
 - Run the full self-check and all the tests one last time, and show the result.
 - Run the evaluation set with the runner in `templates/run_eval.py` (`docs/05-quality.md` section 4) and show the score as a range over its runs.
-- Tell them what wasn't tested on their machine (for example a phone they haven't connected yet).
+- Tell them what wasn't tested on their machine (for example a phone they haven't connected yet), and that there is no backup yet if you haven't built it.
 - Tell them how to make it more their own from here (`docs/07-make-it-yours.md`): persona, memory and knowledge folders now; examples after a few days of use; training a model of its own only if their hardware allows.
 
 ## The files in this repo
@@ -147,7 +159,8 @@ The person can add, drop or reorder features at any time. Anything not in the pl
 | `docs/01-hardware-tiers.md` | how to size models, voice and the orb to the machine |
 | `docs/02-architecture.md` | how the whole system fits together, and the lessons learned |
 | `docs/03-safety.md` | the rules the code must enforce |
-| `docs/04-starter-app.md` | the starter app and the orb |
+| `starter-app/` | the finished app page and the glass orb. `API.md` in it says what your server must answer, `check_api.py` tests that |
+| `docs/04-starter-app.md` | opening the page in a window, changing it, the orb and its speed, notifications |
 | `docs/05-quality.md` | tests, self-check, speed budgets, definition of done |
 | `docs/06-phone-and-remote.md` | the Android app, pairing, Tailscale for use away from home, staying alive in the background |
 | `docs/07-make-it-yours.md` | naming, teaching and training a model of its own, by level and hardware |
