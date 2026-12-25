@@ -22,7 +22,7 @@ The agent builds with Gradle (`./gradlew assembleDebug`, or `gradlew.bat` on Win
 
 - **Kotlin with Jetpack Compose**, one activity, a few screens: Chat, Alerts, Devices (pairing), Settings, and one screen per phone feature that needs one.
 - **Modules:** `link` (pairing, addresses, TLS, the live line), `chat`, `voice`, `alerts` (the foreground service), `features/` (one package per phone feature), `settings`.
-- The phone app uses the same name, colour and orb idea as the computer app (`docs/04-starter-app.md`), drawn natively: a Compose `Canvas` at a lower level than the computer's.
+- The phone app uses the same name, colour and orb as the computer app. `starter-app/orb.js` works alone: show it in a small `WebView` with the same name, at a level lower than the computer's, and the phone has the same glass. `Orb.mark()` gives the app icon.
 - **Ask for permissions only when a feature needs them**, with one line saying why: microphone (voice, wake word), notifications (alerts), full-screen intents (calls), overlay or accessibility (only for the phone operator), camera (scan anything).
 - Store the pairing secret and device token with the Android Keystore, never in plain preferences.
 

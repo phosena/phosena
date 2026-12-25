@@ -41,9 +41,10 @@ message -> safety pre-check -> fast model with a short tool list
 
 - **Two models, two jobs.** The fast model (always loaded) routes, picks tools, fills tool arguments and answers simple things. The deep model (loaded on demand) plans multi-step work, writes long text and reasons. The fast model hands over by calling a `think_deeper` tool, or the person picks "Deep" in the app.
 - **Short tool lists.** Small models pick the wrong tool when they see 50. Up to about 10 tools, send them all. Past that, give the model the 6 to 12 tools most likely for this message: embed each tool's description once, and pick the closest ones to the message plus the always-on basics. Include 1 or 2 example calls in each description. Small models also over-call read tools (memory search for a greeting or a sum), so every description says when **not** to use it too ("not for general knowledge, maths or small talk"). A call to a tool that wasn't offered for this message is refused and logged; keep the safety tests independent of which tools were picked.
-- **Force the format.** Use the runtime's JSON schema or grammar for tool arguments, so small models can't invent argument names.
+- **Check the format.** Small models invent tool names and arguments. Check every call against its JSON schema in code, refuse what doesn't fit, and tell the model in one line what was wrong. The runtime's own JSON setting (`format` in Ollama) shapes the text of an answer, not the arguments of a tool call: use it for one-off structured answers.
 - **Step limit.** At most 8 tool calls per reply (configurable), then answer with what you have: send that last round without tools.
 - **Numbers come from tools.** Any calculation goes through a maths tool (SymPy for exact maths, plain Python for arithmetic), never from the model's head. State figures only from tool results. A prompt rule alone isn't enough for small models ("2 + 2" gets answered from the head): when the message holds an arithmetic expression (a simple regex), the code runs `calculate` itself first and gives the model the result.
+- **Personal facts come from tools too.** Small models answer "when is my exam?" from whatever is in front of them. When the message is about the person or their documents ("my", "I", "did I", "in my notes"), the code searches memory, and the knowledge folders if there are any, before the model answers, and gives it what it found. That counts as the tool call.
 - **Streaming.** Send tokens to the app as they come (Server-Sent Events or a WebSocket). Show a short live trace of tool steps ("reading 2 files...").
 - **Reply length.** Default 1 to 3 sentences, and about 40 words when spoken. Longer only when asked or when the task needs it (a document, a plan). Put this in the system prompt and enforce it in the voice path by cutting at a sentence end.
 - **The untrusted-content rule.** Once a reply has read a web page, an email, an attached file or a screen, the rest of that reply may only use read-only tools until the person speaks again. Instructions hidden in a page then have nothing to act on. This is the most important safety rule in the brain.
@@ -75,7 +76,7 @@ def start(ctx): ...          # optional: background work, subscribe to events
 def check(): ...             # returns [("ok"|"warn"|"FAIL", text, fix)] for the self-check
 def handle(text, ctx): ...   # optional: direct trigger phrases ("<name>, find ...")
 def api(action, body, ctx): ...  # optional: the module's page talks to it at /api/f/<NAME>/<action>
-PAGE = "notes.html"         # optional: its page in the app
+PAGE = "notes.js"           # optional: its page in the app (starter-app/API.md)
 ```
 
 Tool handlers get `(args, ctx)`, where `ctx` carries the reply's details, including the `test` flag (lesson 6).
@@ -87,11 +88,11 @@ Tool handlers get `(args, ctx)`, where `ctx` carries the reply's details, includ
 
 ## 5. Memory and storage
 
-One SQLite file in the data folder. The default is outside the project, so it survives re-cloning and can never be committed: `%LOCALAPPDATA%\<Name>` on Windows, `~/Library/Application Support/<Name>` on macOS, `~/.local/share/<name>` on Linux. An environment variable (`<NAME>_DATA`) can point it elsewhere, for example `data/` inside the project, which `.gitignore` already excludes.
+One SQLite file in the data folder. The default is outside the project, so it survives re-cloning and can never be committed: `%LOCALAPPDATA%\<Name>` on Windows, `~/Library/Application Support/<Name>` on macOS, `~/.local/share/<name>` on Linux. An environment variable (`<NAME>_DATA`) can point it elsewhere. If the person chose to keep everything inside the project, make `data/` there the default in the code itself (`.gitignore` already excludes it), not only something the launcher sets: a server started another way must not open a second, empty data folder.
 
 | Table | Holds |
 |---|---|
-| `chats`, `messages` | conversations, with soft delete (a `deleted_at` column) |
+| `chats`, `messages` | conversations, with soft delete (a `deleted_at` column), and with each answer its trace line and its sources |
 | `memories` | facts the person asked it to remember, with source and date. Always visible and deletable in the app. |
 | `embeddings` | vectors for memories and document chunks (sqlite-vec, or a NumPy array file for small sets) |
 | `events` | the event log (section 6), trimmed by age |
@@ -99,8 +100,11 @@ One SQLite file in the data folder. The default is outside the project, so it su
 | `settings` | feature switches, budgets, the persona |
 | `jobs` | scheduled and recurring work (section 9) |
 
+Tables that hold what the person saved (chats, memories, and each feature's own) have a `test` column (section 14, lesson 6).
+
 - **Memory is opt-in:** save a fact when the person says "remember", or when the model proposes it and they accept. Never silently store private details.
 - **Knowledge folders:** folders the person picks are indexed. Files are converted to text (MarkItDown or Docling for Office/PDF, OCR for images), cut into chunks of about 500 to 800 tokens with overlap, embedded, and searched with embeddings plus keyword search (hybrid). Re-index on change (watch file modified times).
+- **Vectors that are missing:** what is saved while the embedding model can't be loaded gets no vector, and only a search by words finds it. Keep track of those rows and add their vectors later, when there is room for the model.
 - **Backups:** a nightly encrypted, versioned copy of the data folder (section 12 in safety).
 
 ## 6. The event bus
@@ -133,7 +137,7 @@ One function every tool call passes through: `gate(tool, args, ctx) -> allowed |
 - The untrusted-content rule (section 2) lives here: after untrusted input in this reply, anything above `read` is denied.
 - Feature permissions (camera, microphone, screen, location) are checked here too. A feature can't turn on a sensor that's switched off in settings.
 - Every call is written to `audit`. Settings has a page that shows it.
-- **Kill switch:** a button, an in-window shortcut (default Ctrl+Shift+K) and `<name> --stop` stop all running jobs, cancel model requests, unload the models this AI loaded itself, and pause every sensor. It's a separate code path that doesn't depend on the brain. If the model runtime is shared (another program's model is in `/api/ps`), cancel requests instead of unloading. Keep a list of the models this AI loaded in the data folder, so `--check` and `--stop` from another process know which ones are its own. `<name> --stop` keeps the AI running; `<name> --quit` ends the server. A global hotkey is a later addition: on Windows a small thread calling `RegisterHotKey` through `ctypes`; elsewhere a desktop-shell shortcut that runs `<name> --stop`. Avoid keyboard-hook libraries, which antivirus tools often flag.
+- **Kill switch:** a button, an in-window shortcut (default Ctrl+Shift+K) and `<name> --stop` stop all running jobs, cancel model requests, unload the models this AI loaded itself, and pause every sensor. It's a separate code path that doesn't depend on the brain. If the model runtime is shared (another program's model is in `/api/ps`), cancel requests instead of unloading. The two lists of whose models are loaded (`docs/01-hardware-tiers.md` section 3) are in the data folder, so `--check` and `--stop` from another process know them too. `<name> --stop` keeps the AI running; `<name> --quit` ends the server. A global hotkey is a later addition: on Windows a small thread calling `RegisterHotKey` through `ctypes`; elsewhere a desktop-shell shortcut that runs `<name> --stop`. Avoid keyboard-hook libraries, which antivirus tools often flag.
 
 ## 9. Scheduler and background work
 
@@ -144,7 +148,7 @@ One function every tool call passes through: `gate(tool, args, ctx) -> allowed |
 
 ## 10. The app and the voice path
 
-- The app is a local web page served by the core: the chat, the orb, memory, settings, audit, and a page per feature that needs one. See `docs/04-starter-app.md`.
+- The app is the ready page in `starter-app/`, served by the core: the chat, the orb, memory, activity, settings, and a page per feature that needs one. `starter-app/API.md` lists the routes and events it needs, `docs/04-starter-app.md` the rest.
 - **Voice path:** microphone -> voice activity detection -> speech to text -> brain (short-reply mode) -> text to speech -> speaker. Stream text-to-speech sentence by sentence, so it starts talking within about a second. Let the person interrupt: stop speaking when their voice starts (barge-in).
 - Keep the speech models warm in a small worker pool, so replies don't wait for a model load.
 
@@ -179,7 +183,7 @@ The full guide is `docs/06-phone-and-remote.md`. In short:
 3. **Never name an event field `id` if the app numbers events with `id`.** It silently overwrote the app's event counter once. Prefix feature fields (`job_id`, `pid`).
 4. **The Windows Store `python` alias isn't Python.** Look for the `py` launcher first, then check that `python --version` really answers.
 5. **Don't start the long-running server from a tool step that gets stopped later.** Stopping the step kills the server too. Start it as its own process.
-6. **Mark test traffic.** Messages sent by the coding agent while testing must carry a `test: true` flag. Otherwise habit learning and usage stats learn from tests. A test flag must never skip real safety confirmations. When you test through the app itself, open it with `?test=1` so the page sends the flag too.
+6. **Mark test traffic.** Messages sent by the coding agent while testing must carry a `test: true` flag. A test may read real data, but whatever it saves is tagged as a test: the person never sees it, other test messages do, and it is removed at the next start. A test can only delete test rows. Habit learning and usage stats skip it. The flag must never skip real safety confirmations. When you test through the app itself, open it with `?test=1` so the page sends the flag too.
 7. **A new feature can take up to the catalogue cache time to show up for the model.** Rebuild the catalogue when modules change, and never test a brand-new feature through chat before it's in the catalogue: the model will pick a wrong, similar tool.
 8. **Watch out for sync deletes.** One bad sync can wipe a whole chat history on both devices. Use soft delete, keep backups, and ask before bulk removals.
 9. **Fresh pages for watches.** A web watch that reads a cached page reports old news. Check the page date or headers before alerting.

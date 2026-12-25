@@ -28,7 +28,7 @@ Then **measure**: run 3 test prompts and time them. If the fast model gives fewe
 
 Models change every month, so check before you download. The kit's requests need Ollama 0.9 or newer (`think`, tool calls, `keep_alive`); the self-check reports the version.
 
-**Whose models are loaded:** at first start, every model in `/api/ps` belongs to another program. From then on, keep a list of the models this AI loaded itself in the data folder; only those may be unloaded.
+**Whose models are loaded:** at first start, every model in `/api/ps` belongs to another program. From then on, keep two lists in the data folder: models this AI loaded itself, and models it ever found loaded by another program. Only a model that is on the first list and not on the second may be unloaded. If another program's model times out and this AI loads it again, it still counts as theirs.
 
 1. The model must support **tool calling**. In Ollama, `ollama show <model>` must list `tools` under capabilities.
 2. Fast and deep models from the **same family** share a tokenizer. The fast one can then be the draft model for the deep one (llama.cpp `-md`), which often gives 1.5 to 2x speed with the same output.
@@ -60,13 +60,15 @@ Models change every month, so check before you download. The kit's requests need
 
 ## 5. Orb level
 
-| Level | Draws with | Choose when |
-|---|---|---|
-| 1 Calm | CSS and SVG only | tier 1, on battery, "calm", or reduce-motion is on |
-| 2 Normal | Canvas 2D, a few hundred particles | tier 2, or tier 3+ with "calm" |
-| 3 Lively | WebGL (three.js or raw shaders), thousands of particles | tier 3+ with a dedicated card and "normal" or "lively" |
+The orb in `starter-app/` is glass drawn live by the graphics chip. It asks for the graphics built into the processor, so the graphics card stays free for the models. Measured on the Intel UHD graphics of a tier 2 laptop: 120 pictures a second at level 3, under 3 ms each.
 
-The orb drops a level by itself if it can't hold its frame budget, or when the laptop goes on battery (`docs/04-starter-app.md`).
+| Level | What it does | Choose when |
+|---|---|---|
+| 1 Calm | stands still; only its light changes with what the AI is doing | "calm" |
+| 2 Normal | turns, opens and follows the voice, up to 60 pictures a second | "normal", and the highest level on tier 1 |
+| 3 Lively | the same, as fast and as sharp as the screen | "lively" on tier 2 and up |
+
+Put the highest level this machine's tier allows into `orb_level_max` (2 on tier 1, else 3), so Settings offers no more. The orb lowers itself on battery and when drawing takes too long, and it stands still when the computer asks apps to keep still (`docs/04-starter-app.md` section 4).
 
 ## 6. Features that need more
 

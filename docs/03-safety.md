@@ -62,7 +62,7 @@ These are not suggestions for the prompt. Build each one into the code, and add 
 
 ## 11. The kill switch and the audit log
 - One hotkey and one button stop everything: jobs, models, sensors, outward actions in progress.
-- Every tool call is in the audit log, visible in settings. Only the person can clear it.
+- Every tool call is in the audit log, visible on the app's Activity page. Only the person can clear it.
 
 ## 12. Backups
 - A nightly encrypted, versioned backup of the data folder, keeping for example 7 daily and 4 weekly copies.
