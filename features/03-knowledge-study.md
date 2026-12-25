@@ -2,8 +2,8 @@
 
 ## Knowledge folders
 - **What:** the person picks folders; the AI answers from them with sources.
-- **Build:** index (`docs/02-architecture.md` section 5): convert, chunk, embed, hybrid search, re-index on change. Answers quote the file name and page.
-- **Done when:** a question about a document in the folder gets the right answer with the right file and page.
+- **Build:** index (`docs/02-architecture.md` section 5): convert, chunk, embed, hybrid search, re-index on change. Answers name the file, and the page where the format has pages (PDF, Word, slides; not `.txt` or `.md`).
+- **Done when:** a question about a document in the folder gets the right answer with the right file, and the right page for a PDF.
 
 ## One question, every source
 - **What:** one question searches memory, notes, knowledge folders, chats, meeting and lecture notes, and (if allowed) the web, and gives one answer with numbered sources.

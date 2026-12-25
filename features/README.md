@@ -1,6 +1,6 @@
 # Feature blueprints
 
-Each file holds blueprints for one area. Every blueprint has **What**, **Build** and **Done when** (the test). **Needs** says what it needs beyond the core (no Needs line: only the core), and a blueprint that uses the internet says "(network)" there. **Safety** lines appear where there is a special risk. Build the core and the starter app first (`AGENTS.md`, stages 4 and 5), then pick from here.
+Each file holds blueprints for one area. Every blueprint has **What**, **Build** and **Done when** (the test). **Needs** says what it needs beyond the core (no Needs line: only the core), and a blueprint that uses the internet says "(network)" there. **Safety** lines appear where there is a special risk. Build the core and put the ready app page on it first (`AGENTS.md`, stages 4 and 5), then pick from here.
 
 | File | Area |
 |---|---|

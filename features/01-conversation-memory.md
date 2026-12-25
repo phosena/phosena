@@ -13,8 +13,8 @@ Every blueprint has **What** it does for the person, **Build** (how) and **Done 
 
 ## Persona and reply style
 - **What:** the AI uses its own name, calls the person what they chose, keeps their chosen personality and reply length.
-- **Build:** a system prompt built from settings at every request (name, form of address, personality, length, languages, today's date and time). Short by default: 1 to 3 sentences, about 40 words spoken. A "more detail" button asks again at full length.
-- **Done when:** changing the name in settings changes how it introduces itself on the next message; the voice path never reads out more than about 60 words unless asked.
+- **Build:** a system prompt built from settings at every request (name, form of address, personality, length, languages, today's date and time). Short by default: 1 to 3 sentences, about 40 words spoken. The page's "More detail" button asks again at full length. Small models that are told they are offline refuse even simple questions about the world. This line in the prompt fixes it: "Answer general questions (facts, words, school subjects) from what you know. You need no internet for that. Say so when you are not sure."
+- **Done when:** changing the name in settings changes how it introduces itself on the next message; "What is the capital of Australia?" gets the answer; the voice path never reads out more than about 60 words unless asked.
 
 ## Exact maths
 - **What:** sums, unit conversions, percentages, equations, solved correctly.
@@ -25,7 +25,7 @@ Every blueprint has **What** it does for the person, **Build** (how) and **Done 
 - **What:** "remember that my exam is on the 12th" saves it; "what do you remember about my exam" finds it; the Memory page lists and deletes everything.
 - **Build:** `remember`, `recall` and `forget` tools; embeddings plus keyword search; each memory has a source (which chat) and a date. When the model thinks something is worth keeping, it asks "Shall I remember that?" instead of saving silently.
 - **Safety:** no passwords or ID numbers in memory (mask and refuse).
-- **Done when:** save, find by meaning ("when's my test" finds "exam"), and delete all work; a password-looking value is refused.
+- **Done when:** save, find by meaning ("when's my test" finds "exam"), and delete all work; a password-looking value is refused. If this machine has no room for the embedding model, `docs/05-quality.md` section 3 says how to prove it.
 
 ## Attach files to a message
 - **What:** drop a PDF, Word, PowerPoint, spreadsheet, text, code or image file and ask about it.
@@ -34,8 +34,8 @@ Every blueprint has **What** it does for the person, **Build** (how) and **Done 
 - **Done when:** a 30-page PDF question gets an answer that cites the right page.
 
 ## Quick notes from anywhere
-- **What:** "<name>, note: buy chargers" from voice, chat or a hotkey; notes sort themselves into lists (tasks, ideas, shopping, people).
-- **Build:** a `note` tool; the fast model picks a list; a global hotkey opens a one-line input. A Notes page lists them.
+- **What:** "<name>, note: buy chargers" from chat, voice or (optional) a hotkey; notes sort themselves into lists (tasks, ideas, shopping, people).
+- **Build:** a `note` tool; the fast model picks a list; a Notes page lists them. Optional: a global hotkey that opens a one-line input, built as in `docs/02-architecture.md` section 8.
 - **Done when:** five mixed notes land in sensible lists and can be moved.
 
 ## Clipboard actions

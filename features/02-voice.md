@@ -3,7 +3,7 @@
 ## Push to talk and read aloud
 - **What:** hold a button or a key, speak, get the answer spoken.
 - **Needs:** a microphone. Models from `docs/01-hardware-tiers.md` section 4.
-- **Build:** record in the page (MediaRecorder) or in a worker; voice activity detection (Silero VAD or WebRTC VAD) trims silence; faster-whisper transcribes; the brain answers in short mode; text to speech speaks sentence by sentence as the text streams.
+- **Build:** the page has a "Speak" button that calls `/api/f/voice/toggle`, and an orb that follows `voice.level` (`starter-app/API.md`). Record in a worker of the core; voice activity detection (Silero VAD or WebRTC VAD) trims silence; faster-whisper transcribes; the brain answers in short mode; text to speech speaks sentence by sentence as the text streams.
 - **Done when:** a spoken question gets a spoken answer that starts within 2 s of the person stopping.
 
 ## Wake word
