@@ -5,9 +5,10 @@ so it talks to your own server. Run it with the server started:
 
     python run_eval.py eval_set.json --port 8790 --runs 3
 
-It sends every item with "test": true (kept out of the person's history), runs the whole set
---runs times (answers vary between runs, so the score is a range), prints the failures and a
-line to paste into BUILD_STATE.md. Standard library only.
+It first sends the messages in "setup" once, so the set brings its own memories. Then it runs the
+whole set --runs times (answers vary between runs, so the score is a range), prints the failures
+and a line to paste into BUILD_STATE.md. Every message goes with "test": true, so the server keeps
+it away from what the person really saved. Standard library only.
 """
 from __future__ import annotations
 
@@ -77,7 +78,10 @@ def main() -> None:
     ap.add_argument("--runs", type=int, default=3)
     ap.add_argument("--name", default="", help="the AI's name, for <name> in pass rules")
     a = ap.parse_args()
-    items = json.load(open(a.eval_set, encoding="utf8"))["items"]
+    data = json.load(open(a.eval_set, encoding="utf8"))
+    items = data["items"]
+    for message in data.get("setup", []):
+        ask(a.port, message)
     scores = []
     for run in range(1, a.runs + 1):
         failed = []

@@ -14,6 +14,9 @@ One line per feature: what it does and an example of how to ask for it.
 - Memory: "remember that ...", and where to see and edit what it remembers.
 - Maths: "what's 18% of 2,450"
 
+## Make it look like yours
+Settings changes its name, the colour, light or dark, the orb and how much it moves. A new name cuts a new orb. "Save picture" keeps your orb as an image.
+
 ## What it will always ask first
 The actions that show a confirmation card, and how to say yes or no.
 
@@ -21,7 +24,7 @@ The actions that show a confirmation card, and how to say yes or no.
 The data folder path, what is in it (chats, memories, settings, logs), and what never leaves the computer.
 
 ## Back up and restore
-How to back up, where the backups go, and how to restore one.
+How to back up, where the backups go, and how to restore one. If backups aren't built yet, say that, and how to copy the data folder by hand.
 
 ## Update
 Stop it, back up, get the new code (or ask your coding agent to apply a change), reinstall packages, start it.
