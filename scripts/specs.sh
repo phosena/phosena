@@ -13,6 +13,7 @@ GPUS=""
 UNIFIED=false
 LAPTOP=false
 ON_BATT=false
+ANIM="" # "false" when the system asks apps to keep still
 CAMS=""
 MICS=""
 
@@ -48,6 +49,8 @@ if [ "$OS" = "Darwin" ]; then
   fi
   pmset -g batt 2>/dev/null | grep -q "InternalBattery" && LAPTOP=true
   pmset -g batt 2>/dev/null | grep -q "Battery Power" && ON_BATT=true
+  # "Reduce motion" in the accessibility settings. The key is missing until someone has used the switch.
+  if [ "$(defaults read com.apple.universalaccess reduceMotion 2>/dev/null)" = "1" ]; then ANIM=false; else ANIM=true; fi
   system_profiler SPCameraDataType 2>/dev/null | grep -q "Model ID" && CAMS="camera"
   system_profiler SPAudioDataType 2>/dev/null | grep -qi "Input" && MICS="microphone"
 else
@@ -103,6 +106,8 @@ else
   fi
   ls /sys/class/power_supply/ 2>/dev/null | grep -qi '^BAT' && LAPTOP=true
   grep -qi "Discharging" /sys/class/power_supply/BAT*/status 2>/dev/null && ON_BATT=true
+  # GNOME and the desktops built on it. Elsewhere the value stays null (unknown).
+  case "$(gsettings get org.gnome.desktop.interface enable-animations 2>/dev/null)" in true) ANIM=true ;; false) ANIM=false ;; esac
   ls /dev/video* >/dev/null 2>&1 && CAMS="camera"
   grep -q "capture" /proc/asound/pcm 2>/dev/null && MICS="microphone"
 fi
@@ -146,6 +151,7 @@ cat <<EOF
   "pulled_models": $PULLED,
   "laptop": $LAPTOP,
   "on_battery": $ON_BATT,
+  "animations": $(n "$ANIM"),
   "cameras": [$( [ -n "$CAMS" ] && q "$CAMS")],
   "microphones": [$( [ -n "$MICS" ] && q "$MICS")],
   "python": $(q "$PY"),

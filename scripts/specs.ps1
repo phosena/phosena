@@ -61,6 +61,9 @@ try {
     foreach ($m in $tags.models) { $pulled += [ordered]@{ name = $m.name; size_gb = (GB $m.size) } }
 } catch { $pulled = $null }
 $battery = Get-CimInstance Win32_Battery | Select-Object -First 1
+# False when Windows "Animation effects" is off: apps are then asked to keep still
+$animations = $null
+try { Add-Type -AssemblyName PresentationFramework -ErrorAction Stop; $animations = [System.Windows.SystemParameters]::ClientAreaAnimation } catch {}
 $cams = @(Get-PnpDevice -PresentOnly -Class Camera, Image | Where-Object Status -eq 'OK' | ForEach-Object FriendlyName)
 $mics = @(Get-PnpDevice -PresentOnly -Class AudioEndpoint | Where-Object { $_.Status -eq 'OK' -and $_.FriendlyName -match 'Microphone|Mic|Headset' } | ForEach-Object FriendlyName)
 
@@ -88,6 +91,7 @@ if ((Test-Path $exe) -and ((& $exe --version 2>&1 | Out-String) -match 'version 
     pulled_models = $pulled
     laptop       = [bool]$battery
     on_battery   = [bool]($battery -and $battery.BatteryStatus -eq 1)
+    animations   = $animations
     cameras      = $cams
     microphones  = $mics
     python       = $py
