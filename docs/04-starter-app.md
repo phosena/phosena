@@ -8,7 +8,7 @@ The page is finished and lives in `starter-app/`: plain HTML, CSS and JavaScript
 |---|---|
 | **Home** | the orb in the middle, a greeting, the message box, three things to try that match their goals. At the first start also the self-check's warnings in plain words |
 | **Chat** | streamed answers, a line that says what the AI is doing, sources, "More detail" and "Copy", Fast or Deep, Stop, earlier chats at the side. The orb flies to the side and goes on showing what the AI does |
-| **Memory** | everything it remembers, with search and delete, and "Forget everything" behind a yes |
+| **Memory** | everything it remembers, with search, change and delete, and "Forget everything" behind a yes |
 | **Activity** | the audit log in plain sentences: what, when, approved by whom |
 | **Settings** | names, manner, length of answers, colour, light or dark, the orb and its movement, a switch per feature and per sensor, and groups of your own (budget, backup, quiet hours) |
 | **Yes/no card** | for every `outward` and `destructive` action: what, to whom, the full text. Cancel has the focus, and no answer means no |
