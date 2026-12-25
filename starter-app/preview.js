@@ -36,7 +36,7 @@ const Preview = (() => {
     if (route.startsWith("/api/chats/")) { if (method === "GET") return (lines[id] || []).map(([role, text]) => ({ role, text })); const from = method === "DELETE" ? chats : removed, c = from.find(x => x.id === id); chats = chats.filter(x => x !== c); removed = removed.filter(x => x !== c); (method === "DELETE" ? removed : chats).unshift(c); return { ok: true }; }
     if (route === "/api/memories") return memories.filter(m => has(m.text));
     if (route === "/api/memories/forget-all") return { card: card() };
-    if (route.startsWith("/api/memories/")) { memories = memories.filter(m => m.id !== id); return { ok: true }; }
+    if (route.startsWith("/api/memories/")) { if (body) return { ...Object.assign(memories.find(m => m.id === id), body) }; memories = memories.filter(m => m.id !== id); return { ok: true }; }
     if (route === "/api/confirm") {
       if (!body) return cards;
       const c = cards.find(x => x.card_id === body.card_id); cards = cards.filter(x => x !== c);

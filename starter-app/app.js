@@ -296,15 +296,32 @@ const App = (() => {
   page("memory", "Memory", async box => {
     const name = settings.ai_name, rows = el("div", { className: "rows" });
     const search = el("input", { type: "search", placeholder: `Search what ${name} remembers`, "aria-label": "Search memories" });
+    let shut = null;                                       // closes the row that is being changed
+    const line = m => {
+      const here = row(m.text, [when(m.created), m.source].filter(Boolean).join(", "), button("Change", () => { shut?.(); shut = change(m, here); }),
+        button("Delete", async () => { await api("/api/memories/" + m.id, null, "DELETE"); here.remove(); if (!rows.childElementCount) load(); toast("Forgotten."); }));
+      return here;
+    };
+    const change = (m, here) => {
+      const field = el("textarea", { className: "box", rows: 1 + Math.floor(m.text.length / 60), dir: "auto", value: m.text, "aria-label": "This memory" });
+      const back = (now = here) => { (place.isConnected ? place : here).replaceWith(now); now.querySelector("button").focus(); shut = null; };
+      const save = async () => {
+        const text = field.value.trim(); if (text === m.text) return back();
+        if (!text) return toast("It's empty. To remove this memory, press Cancel, then Delete.");
+        try { back(line({ ...m, text, ...await api("/api/memories/" + m.id, { text }) })); toast("Changed."); } catch (e) { toast(`Not changed: ${e.message}`); }
+      };
+      const place = row(field, "", button("Save", save), button("Cancel", () => back()));
+      field.onkeydown = e => { if (e.isComposing) return; if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); save(); } else if (e.key === "Escape") { e.stopPropagation(); back(); } };
+      here.replaceWith(place); field.focus(); return back;
+    };
     const load = async () => {
-      const list = await api("/api/memories?q=" + encodeURIComponent(search.value));
-      const remove = m => button("Delete", async () => { await api("/api/memories/" + m.id, null, "DELETE"); load(); toast("Forgotten."); });
-      rows.replaceChildren(...list.map(m => row(m.text, [when(m.created), m.source].filter(Boolean).join(", "), remove(m))));
+      const list = await api("/api/memories?q=" + encodeURIComponent(search.value)); shut = null;
+      rows.replaceChildren(...list.map(line));
       if (!list.length) rows.append(empty(search.value ? "No memory matches that." : `Nothing yet. Tell ${name} something to keep, like “remember that my exam is on Friday”.`));
     };
     search.oninput = load;
     const all = button("Forget everything", async () => show((await api("/api/memories/forget-all", {})).card), "lit");
-    box.append(el("p", { textContent: `Everything ${name} keeps about you. Delete any of it, any time.` }), el("div", { className: "tools" }, search, all), rows); await load();
+    box.append(el("p", { textContent: `Everything ${name} keeps about you. Change or delete any of it, any time.` }), el("div", { className: "tools" }, search, all), rows); await load();
   });
 
   page("activity", "Activity", async box => {

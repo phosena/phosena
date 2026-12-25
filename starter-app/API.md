@@ -93,6 +93,7 @@ The page writes paragraphs, lists, `#` headings, `**bold**`, `` `code` `` and co
 | `GET /api/chats/7` | `[{"role": "user" or "assistant", "text", "trace", "sources"}]`, oldest first |
 | `DELETE /api/chats/7`, `POST /api/chats/7/restore` | `{"ok": true}`. Deleting only hides a chat, so it can come back |
 | `GET /api/memories?q=` | `[{"id", "text", "created", "source"}]` |
+| `POST /api/memories/3` with `{"text"}` | the changed memory. The new words go through the same checks as `remember` (empty or a password: an error, and the old words stay), and their embedding is made again |
 | `DELETE /api/memories/3` | `{"ok": true}` |
 | `POST /api/memories/forget-all` | `{"card": {...}}`. It never deletes without the yes |
 | `GET /api/audit` | `[{"time", "text", "tool", "result", "approved_by", "test"}]`, newest first. `text` is one plain sentence ("Saved a note"). `approved_by` is `auto`, `person` or `-` |

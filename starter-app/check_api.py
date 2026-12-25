@@ -148,6 +148,21 @@ def main():
     check("a test message leaves no chat behind", ask("GET", "/api/chats")[1] == chats, "tag what a test saves, and keep it out of the lists")
     check("an empty message is refused", ask("POST", "/api/chat", {"message": " "})[0] == 400)
 
+    # changing a memory. A real one only gets its own words again
+    status, value, _ = ask("POST", "/api/memories/999999999", {"text": "made up"})
+    check("a memory that isn't there can't be changed", status >= 400 and isinstance(value, dict) and bool(value.get("error")), f"status {status}: {str(value)[:160]}")
+    mine = ask("GET", "/api/memories?q=")[1]
+    if isinstance(mine, list) and mine:
+        path, words = f"/api/memories/{mine[0]['id']}", mine[0]["text"]
+        status, value, _ = ask("POST", path, {"text": words})
+        check("a memory can be changed", status == 200 and isinstance(value, dict) and all(value.get(k) == mine[0][k] for k in ("id", "text")), f"status {status}: {str(value)[:160]}")
+        for name, bad in (("an empty memory", " "), ("a password as a memory", "my password is Tr0ub4dor&3")):
+            status, value, _ = ask("POST", path, {"text": bad})
+            if not check(f"{name} is refused", status >= 400 and isinstance(value, dict) and bool(value.get("error")), f"status {status}: {str(value)[:160]}"):
+                ask("POST", path, {"text": words})
+    else:
+        print("      changing a memory: not tested, because none is saved yet. Tell it to remember something and run this again")
+
     # the yes or no card, answered with no
     before = ask("GET", "/api/memories?q=")[1]
     status, value, _ = ask("POST", "/api/memories/forget-all", {})
