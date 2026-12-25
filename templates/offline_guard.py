@@ -3,7 +3,9 @@
 While it is on, every connection to anything but this computer (127.0.0.1, ::1)
 is refused at once and recorded. It covers plain sockets, name lookups and
 asyncio's own connect paths (Windows Proactor and the selector loops), so async
-clients such as httpx.AsyncClient can't slip past.
+clients such as httpx.AsyncClient can't slip past. It can't cover uvloop (installed
+by uvicorn[standard] on macOS and Linux), which connects without Python's sockets, so it
+refuses to start when uvloop is in use: run the server with loop="asyncio" in this test.
 
 Copy it into the app's tests folder and use it like this:
 
@@ -29,6 +31,7 @@ import asyncio.proactor_events as _proactor
 import asyncio.selector_events as _selector
 import ipaddress
 import socket
+import sys
 from contextlib import contextmanager
 
 LOCAL_NAMES = {"localhost", "127.0.0.1", "::1"}
@@ -55,6 +58,8 @@ def _is_local(host) -> bool:
 @contextmanager
 def offline_guard():
     """Refuse every outside connection inside the with-block; yields the list of blocked hosts."""
+    if "uvloop" in sys.modules:
+        raise RuntimeError("offline guard: uvloop is loaded and would slip past; start uvicorn with loop='asyncio' for this test")
     attempts: list[str] = []
 
     def check(address):

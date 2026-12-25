@@ -1,9 +1,9 @@
 # <Name>: your guide
 
-Written for this exact build. Keep it short and plain; use the person's words for things.
+Written for this exact build and this person's system: keep only the lines that fit, and write each command exactly as they type it (Windows: `.\<name>.cmd --check`, macOS: `./<name>.command --check`, Linux: `./<name>.sh --check`). Keep it short and plain; use the person's words for things.
 
 ## Start and stop
-- Start: double-click `<name>.cmd` (Windows) or run `./<name>` (macOS, Linux).
+- Start: double-click `<name>.cmd` (Windows) or `<name>.command` (macOS), or run `./<name>.sh` (Linux).
 - Check it: `<name> --check` (only `ok` and `warn` lines mean it's healthy).
 - Stop everything at once: the Stop all button, Ctrl+Shift+K, or `<name> --stop`.
 - Close it: `<name> --quit`.
