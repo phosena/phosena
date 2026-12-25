@@ -8,7 +8,7 @@ A local web page served by the core at `http://127.0.0.1:<port>`, opened in an a
 - Open the window as its own process, separate from the server (lesson 5 in `docs/02-architecture.md`), so closing one never takes the other down.
 - Windows: `start "" msedge --app=http://127.0.0.1:<port>` (`start` finds Edge through App Paths; plain `msedge` is usually not on PATH). Fallbacks, in order: `%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe`, `%ProgramFiles%\Microsoft\Edge\Application\msedge.exe`, `%ProgramFiles%\Google\Chrome\Application\chrome.exe`, `%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe`, each with `--app=...`; last, the default browser.
 - Linux: `chromium --app=...` or `google-chrome --app=...`, else `xdg-open`.
-- macOS: the same with Chrome, or a plain browser tab.
+- macOS: `open -na "Google Chrome" --args --app=http://127.0.0.1:<port>` (or `"Microsoft Edge"`), else a plain tab with `open http://127.0.0.1:<port>`.
 - Later, if they want a real desktop app with a tray icon: wrap the same page in Tauri (https://github.com/tauri-apps/tauri). The page doesn't change.
 
 Serve the app files with `Cache-Control: no-cache`, and reload settings when the event stream reconnects, so a restarted server never leaves an old page behind. Plain HTML, CSS and JavaScript are enough. Use a framework only if the person or their plan needs one. No external CDN at run time: ship every file locally, so it works offline.

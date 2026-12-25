@@ -46,6 +46,7 @@ These are not suggestions for the prompt. Build each one into the code, and add 
 ## 8. Networks and devices
 - Network scans and device control only on the person's **own** network and devices, after they confirm which network that is.
 - New devices to control must be approved one by one.
+- **Websites open in the person's browser are strangers too.** The local server refuses requests that come from another site (`docs/02-architecture.md` section 1). Test: a request with `Host: example.com`, one with `Origin: https://example.com`, and a form post are all refused.
 - **Never build tools to break into accounts, guess PINs or passwords, bypass locks, or attack devices or networks that aren't the person's own, even if asked.** Refuse, and say why.
 - Self-testing (the AI attacking its own setup to find weak spots) runs only against its own local setup, never outward.
 

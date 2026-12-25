@@ -20,7 +20,7 @@ Read the JSON from the specs script, pick the tier, then pick the models, voice 
 | **2 Standard** | 4 to 6 GB graphics, 16 GB RAM | 4B, Q4, fully on the card | 8 to 9B, Q4, part on the card, loaded only when needed | 40 to 60 words/s fast, 8 to 15 deep |
 | **3 Strong** | 8 to 12 GB graphics, 16 to 32 GB RAM | 4B, Q4 | 8 to 14B, Q4, on the card | 50+ fast, 25 to 40 deep |
 | **4 Workstation** | 16 GB+ graphics, 32 GB+ RAM | 4 to 8B | 14 to 32B, or a 30B-class mixture-of-experts model | 60+ fast, 30+ deep |
-| **Apple** | M-series, by unified memory: 16 GB = tier 2, 24 to 32 GB = tier 3, 48 GB+ = tier 4 | same as the tier | same as the tier | similar to the tier |
+| **Apple** | M-series, by unified memory: 8 GB = tier 1, 16 to 18 GB = tier 2, 24 to 36 GB = tier 3, 48 GB+ = tier 4 | same as the tier | same as the tier | similar to the tier |
 
 Then **measure**: run 3 test prompts and time them. If the fast model gives fewer than 10 words a second, drop one size. If the deep model takes over 60 s for a normal answer, offer to switch it off or drop a size.
 
@@ -54,6 +54,7 @@ Models change every month, so check before you download. The kit's requests need
 | 3 to 4 | faster-whisper `large-v3-turbo` on the card | Kokoro | openWakeWord |
 
 - Keep the speech model **warm** (loaded) if they use voice often. A cold start adds seconds to every reply.
+- **Python versions:** Kokoro accepts Python 3.10 to 3.12, not newer. On Linux, openWakeWord also needs `tflite-runtime`, which stops at 3.11: give the wake-word worker its own Python 3.11 environment there.
 - Train a custom wake word for their AI's name with openWakeWord's training notebook. It takes a few hundred synthetic samples, no recordings needed.
 - Repos: https://github.com/SYSTRAN/faster-whisper, https://github.com/ggml-org/whisper.cpp, https://github.com/hexgrad/kokoro, https://github.com/KittenML/KittenTTS, https://github.com/OHF-Voice/piper1-gpl, https://github.com/dscripka/openWakeWord
 

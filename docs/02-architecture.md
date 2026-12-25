@@ -2,7 +2,7 @@
 
 This is the shape that works for a personal AI on one computer, with an optional phone and optional hardware. Build the core first (sections 1 to 9), then add features as modules (section 10). Section 14 lists lessons that cost real time to learn.
 
-Default stack (change it only with a reason): **Python 3.10+ with FastAPI** for the core, **Ollama** (or llama.cpp) for the models, **SQLite** for storage, a **local web page** for the app (optionally wrapped later in Tauri). Every piece is open source and runs offline.
+Default stack (change it only with a reason): **Python 3.12 with FastAPI** for the core (3.11 works too; newer versions don't work yet with the recommended voice), **Ollama** (or llama.cpp) for the models, **SQLite** for storage, a **local web page** for the app (optionally wrapped later in Tauri). Every piece is open source and runs offline.
 
 ## 1. The processes
 
@@ -18,7 +18,12 @@ Default stack (change it only with a reason): **Python 3.10+ with FastAPI** for 
                             code runner  screen) in own venvs
 ```
 
-- **Core server:** one long-running process. Bind to `127.0.0.1` only. There's no login on the local page, so it must never listen on `0.0.0.0` or `::`. The phone gets its own paired, encrypted listener (section 11), bound to the computer's exact home and Tailscale addresses, one socket each, never to `0.0.0.0`. The self-check fails if any of the AI's sockets listens on all addresses.
+- **Core server:** one long-running process. Bind to `127.0.0.1` only. There's no login on the local page, so it must never listen on `0.0.0.0` or `::`. The phone gets its own paired, encrypted listener (section 11, checked by device token), bound to the computer's exact home and Tailscale addresses, one socket each, never to `0.0.0.0`. The self-check fails if any of the AI's sockets listens on all addresses.
+- **Other websites are outsiders too.** Any page open in the person's browser can send requests to `127.0.0.1`, so listening there isn't enough protection. Put one guard in front of every local route:
+  - Refuse (403) a `Host` header that isn't `127.0.0.1:<port>` or `localhost:<port>`. This stops DNS rebinding, where a website's name suddenly points at this computer.
+  - Refuse (403) an `Origin` header that isn't the app's own, on every write and every WebSocket. A sandboxed frame sends `null`: refuse that too. Requests with no `Origin` (the command line, tests) are fine.
+  - Accept writes only as `application/json`, and uploads only as `application/octet-stream` (415 for anything else; a DELETE without a body is fine), so a page can't post a form. Never send CORS headers that let other sites in.
+  - A GET never changes anything.
 - **Model runtime:** Ollama as a separate program. The core talks to it over HTTP (`/api/chat` with `tools`, `/api/embed`).
 - **Sandboxed workers:** anything that touches untrusted input (web pages, model-written code) runs in a separate, limited process (section 7).
 - **Sensor workers:** the camera, the hands tracker, the wake word and screen capture each run as their own process with their own virtual environment. Heavy or crash-prone libraries (MediaPipe, OpenCV) can't take the core down. They send small messages to the core over localhost UDP or HTTP.
@@ -147,7 +152,6 @@ One function every tool call passes through: `gate(tool, args, ctx) -> allowed |
 
 The full guide is `docs/06-phone-and-remote.md`. In short:
 
-
 - **Pairing:** the laptop shows a QR code holding its address, a one-time code and its certificate fingerprint. The phone pins that certificate: TLS with a self-signed certificate plus pinning, so nobody on the Wi-Fi can pretend to be the laptop.
 - **Finding each other:** a small UDP broadcast on the home network. For away from home, a private network such as Tailscale, never an open port on the router.
 - **The phone uses the laptop's brain.** The phone app is a thin client: chat, voice, alerts, a few sensors. Big models stay on the laptop.
@@ -182,5 +186,6 @@ The full guide is `docs/06-phone-and-remote.md`. In short:
 10. **Measure on the real machine.** Speed and memory numbers from someone else's machine are only a guess.
 11. **Reminders never show the note on a lock screen or in a notification.** Show "Reminder" and the time; the text only inside the app.
 12. **Short, plain replies win.** People switch off assistants that talk too much. Default short, longer on request.
-13. **Starting and stopping the server on Windows.** Start it with `subprocess.Popen(..., creationflags=CREATE_NEW_PROCESS_GROUP | CREATE_NO_WINDOW)`, have the server write its own PID to the data folder (a venv's `python.exe` on Windows is a launcher, so `Popen(...).pid` is not the server's PID), and make `<name> --quit` end that PID only. Uvicorn's graceful stop waits for open connections and the `/events` stream never closes, so on shutdown close the event streams first and force the exit after about 3 seconds; `--quit` waits for the PID to end, then removes the PID file. To check whether a PID is alive use `psutil.pid_exists(pid)`: on Windows `os.kill(pid, 0)` sends CTRL_C_EVENT to a console group instead of checking.
+13. **Starting and stopping the server on Windows.** Start it with `subprocess.Popen(..., creationflags=CREATE_NEW_PROCESS_GROUP | CREATE_NO_WINDOW)`, have the server write its own PID to the data folder (a venv's `python.exe` on Windows is a launcher, so `Popen(...).pid` is not the server's PID), and make `<name> --quit` end that PID only. Uvicorn's graceful stop waits for open connections and the `/events` stream never closes, so on shutdown close the event streams first and force the exit after about 3 seconds; `--quit` waits for the PID to end, then removes the PID file. To check whether a PID is alive use `psutil.pid_exists(pid)`: on Windows `os.kill(pid, 0)` sends CTRL_C_EVENT to a console group instead of checking. On macOS and Linux, start it with `start_new_session=True` instead of the creation flags; the rest is the same.
 14. **Don't offer an escape tool for everything.** A "think deeper" tool offered on every message makes small models detour through it for requests they simply can't do (send mail, post, delete a folder), costing seconds. Offer it only when the message matches a planned tool, and keep a short "I can't do this yet" list in the system prompt.
+15. **macOS gives permissions to programs, not scripts.** The microphone, camera, screen recording and accessibility permissions go to the program that started Python (Terminal, or the coding agent's own app). Test each sensor from the launcher the person will use, and tell them which switch to turn on in System Settings, Privacy & Security. A program started at login by a LaunchAgent may never get the question, so test the sensors again after setting that up.
