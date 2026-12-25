@@ -7,7 +7,7 @@ The repo has no app code on purpose. It is a blueprint: you write the code, fitt
 ## Ground rules (apply to every stage)
 
 1. **Talk to the person in plain words.** Short questions, a few at a time, with choices. No jargon unless they use it.
-2. **Keep the state in a file.** Create `BUILD_STATE.md` in the project root from `templates/BUILD_STATE.md` at stage 1, and update it after every step. If a session ends, the next one reads it and carries on. Never repeat a question that is already answered there.
+2. **Keep the state in a file.** Create `BUILD_STATE.md` in the project root from `templates/BUILD_STATE.md` at stage 1, and update it after every step. If a session ends, the next one reads it and carries on. Never repeat a question that is already answered there. It holds private answers: if the person ever puts this folder online, tell them to leave `BUILD_STATE.md` and `USER_GUIDE.md` out.
 3. **Ask before:** installing any program, downloading more than 500 MB, changing system settings, anything that needs administrator rights, or anything that costs money. Leave passwords, sign-ins, payment and security prompts to the person.
 4. **Local first.** The AI must work with the network off. No cloud model, paid API or account unless the person asks for one.
 5. **Stay in the project folder.** Write only inside it and inside the AI's data folder (`docs/02-architecture.md` section 5; ask where it goes in stage 1). Never delete or move the person's own files while building. Keep tool caches inside too: `pip install --no-cache-dir` (or set `PIP_CACHE_DIR` to `.pip-cache` in the project), and run pytest with `--basetemp=<project>/.pytest-tmp`.
@@ -69,6 +69,10 @@ It prints JSON: system, CPU, RAM, graphics card and its memory, free disk, batte
 
 If a value is missing (for example graphics memory on some laptops), say so and use the safer, lower tier. A GPU with `"integrated": true` counts as no graphics card. Use `disk_free_gb_project` for the app and its packages, and the system drive's `disk_free_gb` for models (Ollama keeps them there by default).
 
+If a program the plan needs is missing, ask first (ground rule 3), then install it:
+- **Python 3.12** is the version the packages named in this kit accept (checked December 2026; one exception on Linux, the wake word, is in `docs/01-hardware-tiers.md` section 4). 3.11 works too. Newer ones don't work yet with Kokoro, the voice most plans use, and a Mac's own `python3` is 3.9, which is too old. Look for it first: `py --list` on Windows, `command -v python3.12` elsewhere. To install it: `winget install Python.Python.3.12` (Windows), `brew install python@3.12` (macOS with Homebrew), or on any system `uv venv --seed --python 3.12 <name>/.venv` (https://github.com/astral-sh/uv), which needs no administrator rights.
+- **Ollama:** `winget install Ollama.Ollama` (Windows), the app from https://ollama.com/download (macOS 14 or newer), or `curl -fsSL https://ollama.com/install.sh | sh` (Linux; it asks for the person's password, so let them run it).
+
 Then check what is already running, because the machine may be shared:
 - `pulled_models` in the JSON (Ollama's `/api/tags`): models already downloaded, so the plan can say "already installed" instead of a download size.
 - `loaded_models` in the JSON (Ollama's `/api/ps`): models another program has loaded, with their context size. Plan to use the same context size for any model you share, and don't plan extra models on the graphics card that would push them out.
@@ -90,15 +94,16 @@ Ask: "Shall I build this?" Change the plan until they say yes.
 
 ## Stage 4: the core
 
-Put the app in a folder named after the AI (`<name>/`) in the project root, beside the kit's own files; its feature modules go in `<name>/features/`. The root `features/` folder holds the blueprints: never put code there. Create `<name>/features/` when you build the first feature module. Create the virtual environment inside the app folder (`<name>/.venv`) with the same Python the specs script reported (on Windows, `py -3.X -m venv <name>\.venv`).
+Put the app in a folder named after the AI (`<name>/`) in the project root, beside the kit's own files; its feature modules go in `<name>/features/`. The root `features/` folder holds the blueprints: never put code there. Create `<name>/features/` when you build the first feature module. Create the virtual environment inside the app folder (`<name>/.venv`) with Python 3.12 (stage 2): `py -3.12 -m venv <name>\.venv` on Windows, `python3.12 -m venv <name>/.venv` elsewhere.
 
-Build the core from `docs/02-architecture.md`: the local server, the model runtime connection, the brain loop with tools, memory, the event bus, the safety gate, the audit log, the kill switch, the self-check command and the tests.
+Build the core from `docs/02-architecture.md`: the local server with its guard against other websites (section 1), the model runtime connection, the brain loop with tools, memory, the event bus, the safety gate, the audit log, the kill switch, the self-check command and the tests.
 
 The core also includes these blueprints from `features/01-conversation-memory.md`: **Chat with a local model**, **Persona and reply style**, **Memory you can see** and **Exact maths** (the brain's "numbers come from tools" rule needs the `calculate` tool from day one). Create the `jobs` table now, but build the scheduler loop with the first feature that needs it. The kill switch in wave 1 is a button, an in-window shortcut (Ctrl+Shift+K) and a `<name> --stop` command; `<name> --quit` ends the server. A global hotkey is optional (`docs/02-architecture.md` section 8).
 
 Wave 1 has no real outward tool yet, so test the confirmation card with a test-only outward tool registered inside the test (for example a fake `send_email`), and with the real "Forget everything".
 
 - On Windows, ship a `<name>.cmd` launcher in the project root. In PowerShell the person runs `.\<name>.cmd --check`; in cmd.exe, `<name> --check`. Start the server as its own process (lesson 5 in `docs/02-architecture.md`).
+- On macOS, ship `<name>.command` (a double-click in Finder opens it). On Linux, ship `<name>.sh` and a `.desktop` file. Make them executable (`chmod +x`). They can't be called just `<name>`: the app folder already has that name. Wherever this kit says `<name> --check`, it means the launcher for their system, for example `./<name>.command --check`.
 
 - Use the AI's chosen name everywhere: the folder, the window title, the data folder, the start command.
 - At first start, write the person's name, the AI's name, their goals and reply style from stage 1 into the settings file in the data folder. The app reads them from there (the first-run examples, the persona); it can't read `BUILD_STATE.md`.

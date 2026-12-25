@@ -12,7 +12,13 @@ This repo has no app to download. It's a complete blueprint that your coding age
 ## How to use it
 
 1. Get a coding agent that can run commands on your computer: Claude Code, Codex, Antigravity, OpenCode, Gemini CLI, Cursor, or similar.
-2. Clone this repo, or download it, and open the folder in that agent.
+2. Get this repo, then open its folder in that agent:
+
+   ```
+   git clone https://github.com/phosena/phosena
+   ```
+
+   No git? Press the green **Code** button on GitHub, then **Download ZIP**, and unzip it.
 3. Say:
 
 ```
@@ -48,12 +54,14 @@ You name it. Then you teach it: its personality, what it should remember, your o
 
 ## What it needs
 
-- Windows 10 or 11, macOS (Apple Silicon is best) or Linux
+- Windows 10 or 11, macOS 14 or newer (Apple Silicon is best) or Linux
 - 8 GB of RAM at the very least; 16 GB and a graphics card with 4 GB+ is much better
 - 10 to 30 GB of free disk for models, depending on the plan
 - a coding agent (any of the ones above)
 
 It works on modest machines too. The agent picks smaller models and a calmer orb, and tells you honestly what will be slow.
+
+**What has been tested:** the core and the starter app were built from scratch three times on Windows 11. The macOS and Linux parts follow the official documentation, and the hardware check was tested on simulated Macs and Linux computers, not on real ones yet. If something breaks there, please open an issue.
 
 ## Safety
 
