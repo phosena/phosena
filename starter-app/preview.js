@@ -23,7 +23,7 @@ const Preview = (() => {
     const c = kind === "message"
       ? { risk: "outward", title: "Send this message?", details: [{ label: "To", value: "Priya" }, { label: "Message", value: `Hi Priya, I'm running ten minutes late. ${settings.user_name}` }], yes: "Send" }
       : { risk: "destructive", title: "Forget everything?", preview: `This deletes all ${memories.length} memories. It can't be undone.`, yes: "Forget everything" };
-    Object.assign(c, { card_id: "p" + next++, expires_in: 120 }); cards.push(c); return c;
+    Object.assign(c, { card_id: "p" + next++, expires_in: 120 }); c.until = Date.now() + 120000; cards.push(c); return c;
   };
   async function api(path, body, method) {
     await wait(20); const [route, tail = ""] = path.split("?"), id = +(route.match(/\/(\d+)/) || [])[1], find = new URLSearchParams(tail), has = t => t.toLowerCase().includes((find.get("q") || "").toLowerCase());
@@ -38,8 +38,10 @@ const Preview = (() => {
     if (route === "/api/memories/forget-all") return { card: card() };
     if (route.startsWith("/api/memories/")) { if (body) return { ...Object.assign(memories.find(m => m.id === id), body) }; memories = memories.filter(m => m.id !== id); return { ok: true }; }
     if (route === "/api/confirm") {
-      if (!body) return cards;
+      cards = cards.filter(x => x.until > Date.now());                       // a card nobody answered in time is gone, as in the real app
+      if (!body) return cards.map(({ until, ...x }) => ({ ...x, expires_in: Math.round((until - Date.now()) / 1000) }));
       const c = cards.find(x => x.card_id === body.card_id); cards = cards.filter(x => x !== c);
+      if (!c) return { result: "That card has closed. Nothing was done." };
       if (body.allow && c.risk === "destructive") memories = [];
       return { result: !body.allow ? "Nothing was done." : c.risk === "destructive" ? "All memories are deleted." : "A real one would be sent now." };
     }
