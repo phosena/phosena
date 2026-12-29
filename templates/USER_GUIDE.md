@@ -30,7 +30,7 @@ How to back up, where the backups go, and how to restore one. If backups aren't 
 Stop it, back up, get the new code (or ask your coding agent to apply a change), reinstall packages, start it.
 
 ## Phone
-(Only if the phone app was built: `docs/06-phone-and-remote.md` section 7.) How to pair, re-pair after changing Wi-Fi, revoke a lost phone, and the battery settings for this phone.
+(Only if the phone app was built: `docs/06-phone-and-remote.md` section 7.) How to pair, re-pair after changing Wi-Fi, revoke a lost phone, and the battery settings for this phone. If Tailscale was set up: how to use the phone away from home (Tailscale on on both, computer awake, no other VPN on), how to see which route the app used, and what to do when it only works at home.
 
 ## Remove everything
 Which folders to delete, which startup entry to remove, which models to remove from the model runtime (only the ones this AI downloaded).
