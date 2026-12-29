@@ -52,6 +52,18 @@ See [features/README.md](features/README.md) for the full list.
 
 Your agent can also build a private Android app for your AI: chat and voice answered by your computer, alerts that ring like a call, find my phone, your computer's screen on the phone and the phone as a trackpad, and about 20 more phone features. At home they talk over your Wi-Fi; away from home they meet over Tailscale, a private network between your own devices, with nothing opened to the internet. See [docs/06-phone-and-remote.md](docs/06-phone-and-remote.md).
 
+There is no ready-made app to download, on purpose. Your agent builds the app with your AI's name and orb, and pairs it only with your own computer, so nobody else's phone can talk to your AI. What you do yourself:
+
+1. **Android Studio:** install it from https://developer.android.com/studio. Your agent builds and installs the app from the command line once it is there.
+2. **Your phone:** switch on Developer options and USB debugging, plug it in by USB, and tap "Allow" when the phone asks.
+3. **Pairing:** scan the QR code your computer app shows, at home on your Wi-Fi.
+4. **Away from home (optional), with Tailscale:**
+   - Install Tailscale on your computer (https://tailscale.com/download) and on your phone (Play Store).
+   - Sign in with the same account on both. Your agent never handles this account.
+   - Tell your agent "Tailscale is on". It adds the route and tests it with your phone on mobile data.
+   - Leave Tailscale on on both. Your computer must be awake: a sleeping computer can't answer.
+   - Android allows one VPN at a time. While another VPN is on, the phone works only at home.
+
 ## Make it yours
 
 You name it. Then you teach it: its personality, what it should remember, your own folders of notes and documents, and your way of asking for things. If your computer can, your agent can also train a small model of your own on your approved examples, and keeps it only if it scores better than the one it started from. See [docs/07-make-it-yours.md](docs/07-make-it-yours.md).
@@ -85,5 +97,15 @@ The blueprint makes the agent build these rules into the code: it asks before an
 ## Licence
 
 MIT, see [LICENSE](LICENSE). The font of the app page, Schibsted Grotesk, comes with [its own](starter-app/type-licence.txt) (SIL Open Font License). The models and libraries your agent installs have their own licences too; the agent tells you when one needs your attention.
+
+**Use at your own risk.** You and your coding agent build and run your AI on your own computer. You decide what it is allowed to do, and you are responsible for how you use it and what you build from this kit. The kit comes as it is, with no warranty, and its authors are not liable for any damage or loss (the full wording is in [LICENSE](LICENSE)).
+
+**Names and logos.** The licence covers the files in this repo, nothing more. It gives no right to the names PHOSENA or Helio, their logos, the PHOSENA orb artwork, or the look of phosena.in and its posts. They stay with their owner, and using them without written permission is strictly prohibited. This means you may not:
+
+- name your AI, app, product, company, account or domain PHOSENA or Helio, or anything that could be mistaken for them;
+- use their logos or artwork in your app, posts, videos or ads;
+- say or suggest that your build is made, checked, supported or endorsed by PHOSENA or Helio.
+
+You may say, in plain words, that you built it with the PHOSENA kit. Give your AI your own name: the orb is cut from that name, so it's yours anyway.
 
 Site: [phosena.in](https://phosena.in)

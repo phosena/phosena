@@ -32,7 +32,7 @@ Ask these in four short messages (the groups below), not all at once. Save every
    - home, family and safety
    - accessibility (hands-free, read aloud, large text)
    - a bit of everything
-2. "What should your AI be called?" It's theirs to name. Suggest three short names if they want ideas, never a famous assistant's name or a trademark.
+2. "What should your AI be called?" It's theirs to name. Suggest three short names if they want ideas, never a famous assistant's name or a trademark. PHOSENA and Helio aren't allowed either, nor their logos or the PHOSENA orb artwork (README, "Names and logos"): if they ask for one, say so and help them pick their own.
 3. "What should it call you?"
 
 **Second message:**
